@@ -66,6 +66,10 @@ For local API tests build the site first, start `npx wrangler@4.177.0 dev --loca
 
 KeaAvatar is independently maintained. Preserve the original notices when redistributing the project.
 
+## 1.3.0 artwork
+
+Try [Swept Back with a denim jacket](https://avatar.keacore.com/?topType=LongHairSweptBack&clotheType=DenimJacket&clotheColor=Blue03&accessoriesType=ThinRectangle&mouthType=ClosedSmile). The 25 new models are available in the editor, image API and both React entry points. Existing seeds still generate the same choices. See the [complete list](packages/keaavatar/README.md).
+
 ## 1.2.0 features
 
 Use `keaavatar/lazy` with React Suspense and ESM code splitting for on-demand artwork. The editor and image service continue to use synchronous rendering. Import `generateAvatar`, `presets`, `options` and `colors` from `keaavatar/catalog` for a React-free entry. See the [package examples](packages/keaavatar/README.md).

@@ -154,3 +154,50 @@ test("desktop palettes stay above the scrolling library", async ({ page }) => {
     ).toBeLessThanOrEqual(768)
   }
 })
+
+test("new artwork survives edits, reload and export", async ({ page }) => {
+  await page.goto("/?seed=Sam&topType=NoHair")
+  const choices = [
+    ["Hair", "Short Hair Low Fade", "topType=ShortHairLowFade"],
+    ["Face", "Closed Smile", "mouthType=ClosedSmile"],
+    ["Extras", "Thin Rectangle", "accessoriesType=ThinRectangle"],
+    ["Outfit", "Denim Jacket", "clotheType=DenimJacket"],
+  ]
+  for (const [tab, name] of choices) {
+    await page.getByRole("tab", { name: tab, exact: true }).click()
+    await page.getByRole("button", { name, exact: true }).click()
+  }
+  for (const [, , query] of choices)
+    await expect(page).toHaveURL(new RegExp(query))
+  await page.reload()
+  for (const [tab, name] of choices) {
+    await page.getByRole("tab", { name: tab, exact: true }).click()
+    await expect(
+      page.getByRole("button", { name, exact: true })
+    ).toHaveAttribute("aria-pressed", "true")
+  }
+  for (const format of ["SVG", "PNG"]) {
+    const event = page.waitForEvent("download")
+    await page.getByRole("button", { name: "Download " + format }).click()
+    const file = await readFile(await (await event).path())
+    if (format === "SVG") expect(file.toString()).toContain("-low-fade")
+    else expect(file.readUInt32BE(16)).toBe(1056)
+  }
+})
+
+test("usage guide keeps the editor state and focus", async ({ page }) => {
+  await page.goto("/?topType=ShortHairCornrows&accessoriesType=Aviator")
+  const guide = page.getByRole("button", { name: "How to use" })
+  await guide.click()
+  await expect(page.getByRole("dialog")).toContainText("HTML")
+  await page.keyboard.press("Escape")
+  await expect(guide).toBeFocused()
+  await page.getByRole("tab", { name: "Face" }).click()
+  const eyes = page.getByRole("group", { name: "Eyes", exact: true })
+  const src = await eyes
+    .getByRole("button", { name: "Relaxed", exact: true })
+    .locator("img")
+    .getAttribute("src")
+  expect(decodeURIComponent(src!)).not.toContain("#283746")
+  await expect(page).toHaveURL(/accessoriesType=Aviator/)
+})

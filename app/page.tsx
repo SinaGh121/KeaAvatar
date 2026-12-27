@@ -46,15 +46,63 @@ function Brand({ core = false }: { core?: boolean }) {
   )
 }
 
+function UsageGuide() {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant="link" size="sm" />}>
+        How to use
+      </DialogTrigger>
+      <DialogContent className="max-h-[90svh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>How to use KeaAvatar</DialogTitle>
+          <DialogDescription>
+            Choose a hairstyle, expression, accessories and outfit, or start
+            with Randomize.
+          </DialogDescription>
+        </DialogHeader>
+        <dl className="grid gap-4 text-sm">
+          <div>
+            <dt className="font-medium">Make a profile picture</dt>
+            <dd className="text-muted-foreground">
+              Choose Circle or Transparent, then download a PNG for your profile
+              or an SVG for a design that scales.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium">Share an editable avatar</dt>
+            <dd className="text-muted-foreground">
+              Use Copy link to save your choices or let someone else open and
+              edit a copy.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium">Add it to a website or app</dt>
+            <dd className="text-muted-foreground">
+              Open Get code for an HTML image, a React component with
+              installation instructions, or a direct SVG or PNG URL.
+            </dd>
+          </div>
+        </dl>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export default function Home() {
   const { resolvedTheme, setTheme } = useTheme()
   return (
     <div className="flex min-h-svh flex-col">
       <header className="border-b">
-        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <nav className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3 sm:px-6">
           <h1>
             <Brand />
           </h1>
+          <div className="order-last flex w-full items-center justify-between gap-2 text-sm lg:order-none lg:w-auto">
+            <p className="text-muted-foreground">
+              Create free avatars for profiles, websites and apps.
+            </p>
+            <UsageGuide />
+          </div>
           <div className="flex items-center gap-2">
             <a
               href={repository}
@@ -101,9 +149,11 @@ export default function Home() {
               </DialogHeader>
               <div className="flex flex-col gap-3 text-sm [&_a]:underline">
                 <p>
-                  Artwork by <a href="https://avataaars.com/">Pablo Stanley</a>.
-                  Original <a href="https://getavataaars.com/">generator</a> by
-                  Fang-Pen Lin.
+                  Original Avataaars artwork by{" "}
+                  <a href="https://avataaars.com/">Pablo Stanley</a>. Additional
+                  artwork by KeaAvatar contributors. Original{" "}
+                  <a href="https://getavataaars.com/">generator</a> by Fang-Pen
+                  Lin.
                 </p>
                 <p>
                   MIT licenses for the{" "}

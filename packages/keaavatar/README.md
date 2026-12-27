@@ -2,6 +2,18 @@
 
 React components for [KeaAvatar](https://avatar.keacore.com), based on Avataaars 2.0.0. Supports React 17, 18 and 19. Includes ESM, CommonJS and TypeScript declarations.
 
+Version 1.3.0 adds 25 original SVG layers by KeaAvatar contributors under MIT.
+
+- `topType` includes `ShortHairLowFade`, `ShortHairBuzzCut`, `ShortHairTaperCurls`, `LongHairHighPonytail`, `LongHairDoubleBuns`, `LongHairBoxBraids`, `ShortHairCornrows`, `LongHairWaves`, `LongHairSweptBack`
+- `clotheType` includes `DenimJacket`, `Polo`, `Turtleneck`, `VarsityJacket`, `OpenOvershirt`, `Scrubs`
+- `accessoriesType` includes `ThinRectangle`, `CatEye`, `Aviator`, `Rimless`
+- `mouthType` includes `ClosedSmile`, `HalfSmile`
+- `eyeType` includes `Relaxed`
+- `eyebrowType` includes `OneRaised`
+- `facialHairType` includes `Stubble`, `Goatee`
+
+Use `topType="ShortHairLowFade"`, `clotheType="DenimJacket"`, `accessoriesType="ThinRectangle"` and `mouthType="ClosedSmile"` together or separately. Hair and jacket colors use the existing palettes. Unseeded random selections can include these models. Seeds keep the 1.2.1 selection pool unless you explicitly override a field.
+
 Run `npm install keaavatar` to install the [npm package](https://www.npmjs.com/package/keaavatar).
 
 ```jsx

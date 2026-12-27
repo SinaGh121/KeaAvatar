@@ -36,7 +36,7 @@ import {
   type Avatar,
   type Part,
 } from "@/lib/avatar"
-import { options, colors } from "@/lib/options.json"
+import { options, colors } from "@/lib/catalog"
 import { cn } from "@/lib/utils"
 
 function label(value: string) {
@@ -280,7 +280,10 @@ function LibraryTab({
   children: React.ReactNode
 }) {
   return (
-    <TabsContent value={value} className="flex min-h-0 flex-col gap-4 pt-4">
+    <TabsContent
+      value={value}
+      className="flex min-h-0 flex-col gap-4 pt-4 data-ending-style:hidden"
+    >
       {palette}
       <ScrollArea className="-mx-2 min-h-0 lg:flex-1">
         <div className="px-2 py-2 lg:pr-4">
@@ -328,6 +331,7 @@ function Picker({
             avatarStyle: "Transparent",
             [part]: value,
           }
+          if (part === "eyeType") preview.accessoriesType = "Blank"
           return (
             <button
               key={value}

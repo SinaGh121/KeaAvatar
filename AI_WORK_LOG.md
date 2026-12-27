@@ -93,3 +93,27 @@ Added tests/edges.mjs and updated tests/library.mjs, tests/compatibility.mjs and
 ## 1.2.1 release preparation
 
 Staged the verified 141-file archive on npm and prepared the v1.2.1 notes in CHANGELOG.md. Rechecked lint, types, 163 SVGs, 398 pixel comparisons, seven editor tests, the production build and the Cloudflare dry run. No storage or API migration is required.
+
+## 1.3.0 local artwork pilot
+
+Added four SVG layers under renderer/artwork (ShortHairLowFade.jsx, DenimJacket.jsx, ThinRectangle.jsx and ClosedSmile.jsx). Registered them in lib/originals.json, lib/catalog.ts, renderer/layers.js and renderer/package-build.js. Updated components/editor.tsx and packages/keaavatar/{selector.jsx,package.json,README.md}. Documented the pilot in ARCHITECTURE.md, TASKS.md and CHANGELOG.md.
+
+Compared each pilot with two original models and reviewed combinations across seven skin colors, light, dark and transparent backgrounds and circle crops. Increased seam contrast on light denim. At thumbnail size the fade is closest to The Caesar. Compared 10,000 seeds against the local 1.2.1 release archive without differences.
+
+Updated tests/editor.spec.ts, tests/render.mjs and tests/lazy.mjs. Lint, typecheck, production build, eight editor/site tests, 167 SVG checks, 398 legacy pixel comparisons, three browser engines and packed React 17-19 tests passed. Gzip fixture sizes were 116151 bytes for Avatar and 8650 bytes for the lazy entry. Local only. No publication or deployment.
+
+## 1.3.0 local catalog and usage guide
+
+Refined the Low Fade gradient and simplified the denim seams. Expanded lib/originals.json and renderer/artwork/*.jsx to 24 models with shared Hair and Garment helpers. Added an introduction and usage dialog in app/page.tsx. Updated components/editor.tsx to keep glasses off eye thumbnails and prevent an outgoing panel from briefly moving the active palette. Updated ARCHITECTURE.md, TASKS.md, CHANGELOG.md and packages/keaavatar/README.md.
+
+Updated tests/editor.spec.ts, tests/render.mjs, tests/lazy.mjs and tests/package.mjs. The measured synchronous gzip size of 119568 bytes exceeded the pre-expansion limit of 116624. Allowed 5000 bytes over the 115069 byte release baseline for the 24 additions. Lazy entry measured 9172 bytes with its original limit. Verified packed React 17-19 lazy selections, 187 SVG comparisons, 336 model/tone/style cases, 398 legacy comparisons, nine site tests, three browser engines, lint, types and a production build. Checked the exported editor and usage dialog in Chrome at 320 and 1280 pixels. Local only.
+
+## Swept Back addition
+
+Added renderer/artwork/LongHairSweptBack.jsx and registered LongHairSweptBack in lib/originals.json as the 25th new model. Updated packages/keaavatar/README.md, ARCHITECTURE.md, TASKS.md, CHANGELOG.md and model counts in tests/package.mjs. The editor uses the shared catalog. No photo or personal preset was added.
+
+Verified all four hair paths against the concept and tested color changes, URL restoration and PNG/SVG downloads in the local production build. Lint, types, 188 SVG comparisons, 398 legacy comparisons, nine site tests, three browser engines, production build and packed React 17-19 tests passed. Synchronous gzip 119827 bytes, lazy entry 9195 bytes. No publication or deployment.
+
+## 1.3.0 release preparation
+
+Verified the 168-file archive against the tested SHA-512 digest and staged it for public npm publication. Confirmed the upstream branch, tag availability and workflow triggers. Updated README.md, CHANGELOG.md and TASKS.md for the release. The archive contains only distribution files, package metadata, licenses, notices and documentation.

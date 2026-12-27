@@ -2,7 +2,7 @@
 
 - [x] Build the editor and provide upstream credits and licenses.
 - [x] Check SVG equivalence, downloads, link restoration and responsive layouts.
-- [ ] Review proposed artwork changes separately before expanding the catalog.
+- [x] Review proposed artwork changes separately before expanding the catalog.
 - [x] Publish the public MIT repository and static site with web app icons.
 - [x] Deliver React and HTML snippets, the image API and a downloadable React archive.
 - [x] Publish keaavatar 1.0.0 to npm and verify the legacy alias.
@@ -12,11 +12,15 @@
 - [x] Prepare the local 1.2.0 catalog, reproducible generation, versioned presets, shared renderer and regression checks.
 - [x] Share repeated geometry and support opt-in ESM model loading with React Suspense.
 - [x] Audit catalog edges and test covered shoulders across browsers and PNG rendering.
+- [x] Implement the four local 1.3.0 pilot layers and compare them alongside upstream models.
 
-## Proposed artwork expansion (not implemented)
+- [x] Refine Low Fade and Denim Jacket, implement the remaining 20 layers and show unobscured eye previews.
+- [x] Explain profile downloads, sharing and app integration in the editor.
+
+## Artwork expansion (1.3.0)
 
 1. Establish an original layer registry alongside the pinned upstream source. Preserve existing keys and defaults, freeze the generation pool for old seeds and version the expanded pool. Record authorship and license for each new SVG.
 2. Pilot four layers: a low fade, a denim jacket, thin rectangular glasses and a closed-mouth smile. Review the fit in a contact sheet before producing a batch. Keep eye choices visible in editor thumbnails when the portrait wears sunglasses.
-3. Target 24 additions including the pilot: eight hairstyles (low fade, buzz cut, taper curls, high ponytail, double buns, box braids, cornrows, long waves), six outfits (denim jacket, polo, turtleneck, varsity jacket, open overshirt, scrubs), four glasses (thin rectangle, cat-eye, aviator, rimless), six facial details (closed-mouth smile, half-smile, relaxed eyes, one raised brow, stubble and a goatee).
+3. Implemented 25 additions including the pilot: nine hairstyles (low fade, buzz cut, taper curls, high ponytail, double buns, box braids, cornrows, long waves, swept back), six outfits (denim jacket, polo, turtleneck, varsity jacket, open overshirt, scrubs), four glasses (thin rectangle, cat-eye, aviator, rimless), six facial details (closed-mouth smile, half-smile, relaxed eyes, one raised brow, stubble and a goatee).
 4. Consider separate optional frame color, nose shape and freckle controls after the pilot. Keep the existing default nose and allow old URLs to omit all new fields.
 5. Check every new layer against all seven skin tones, dark/light/transparent backgrounds, the circle crop, hair and frame overlap, and beard and collar overlap. Verify PNG/SVG, legacy links, deterministic seeds, selective downloads and bundle limits before release.

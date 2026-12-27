@@ -109,7 +109,9 @@ try {
         })
         const bytes = gzipSync(result.outputFiles[0].contents).length
         console.log(path, name, bytes, "gzip bytes")
-        if (name === "default" || name === "Piece") assert.ok(bytes < 116624)
+        // The full synchronous bundle includes all 129 models. Keep the 1.2.1
+        // baseline plus 5 KB for the 25 additions. Lazy limits stay unchanged.
+        if (name === "default" || name === "Piece") assert.ok(bytes < 120069)
         if (name === "AvatarStyle") assert.ok(bytes < 5000)
         if (path === "keaavatar/catalog") {
           assert.ok(bytes < 5000)

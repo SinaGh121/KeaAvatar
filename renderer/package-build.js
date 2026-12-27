@@ -104,7 +104,14 @@ function patchArtwork(path, source, onPaint) {
   return text
 }
 const { options } = JSON.parse(await readFile("../lib/options.json", "utf8"))
-const art = await artwork(src, options)
+const additions = JSON.parse(await readFile("../lib/originals.json", "utf8"))
+for (const [key, names] of Object.entries(additions)) {
+  for (const name of names) {
+    if (options[key].includes(name)) throw Error("Duplicate model " + name)
+    options[key].push(name)
+  }
+}
+const art = await artwork(src, options, additions)
 // Intern identical long path strings without rounding any geometry.
 
 const shared = [...paths].filter(([, n]) => n > 1).map(([d]) => d)

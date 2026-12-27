@@ -1,5 +1,5 @@
 import * as React from "react"
-import { options } from "../../lib/catalog"
+import { options, colors } from "../../lib/catalog"
 
 // Shared by the synchronous and lazy ESM entry points.
 let id = 0
@@ -56,6 +56,11 @@ function useSelection(key, fallback, values) {
     }
   }, [store, key, values, fallback])
   return data[key] || store?.getValue(key) || fallback
+}
+
+export function useSwatch(key, fallback) {
+  const name = useSelection(key, fallback, options[key].join(","))
+  return colors[key][options[key].includes(name) ? name : fallback]
 }
 
 // Only mount the selected artwork. Both entry points share this selector.

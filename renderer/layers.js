@@ -14,7 +14,7 @@ const folders = {
   graphicType: "clothes/Graphics.tsx",
 }
 
-export async function artwork(src, options) {
+export async function artwork(src, options, additions) {
   const selectors = new Map()
   const modules = new Map()
   const entries = {}
@@ -31,6 +31,10 @@ export async function artwork(src, options) {
       export default createLayer("${key}", "${fallback}")`
     )
     for (const name of options[key]) {
+      if (additions[key]?.includes(name)) {
+        entries["art-" + key + "-" + name] = resolve("artwork", name + ".jsx")
+        continue
+      }
       const path = graphics ? file : "avatar/" + folder + "/" + name + ".tsx"
       entries["art-" + key + "-" + name] = graphics
         ? "kea-graphic:" + name
@@ -60,14 +64,12 @@ export async function artwork(src, options) {
   function registry(lazy, split) {
     const imports = ['import * as React from "react"']
     const groups = []
-    for (const [key, folder] of Object.entries(folders)) {
+    for (const key of Object.keys(folders)) {
       const members = options[key].map((name) => {
         const path = JSON.stringify(
           split
             ? "./art-" + key + "-" + name + ".mjs"
-            : key === "graphicType"
-              ? "kea-graphic:" + name
-              : "./avatar/" + folder + "/" + name + ".tsx"
+            : entries["art-" + key + "-" + name]
         )
         if (lazy) return name + ": React.lazy(()=>import(" + path + "))"
         const local = key + "_" + name

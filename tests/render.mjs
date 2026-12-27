@@ -7,6 +7,9 @@ import { renderAvatar } from "../lib/render.js"
 const { options } = JSON.parse(
   readFileSync(new URL("../lib/options.json", import.meta.url))
 )
+const additions = JSON.parse(readFileSync("lib/originals.json"))
+for (const [key, values] of Object.entries(additions))
+  options[key].push(...values)
 const base = Object.fromEntries(
   Object.entries(options).map(([k, v]) => [k, v[0]])
 )
@@ -36,6 +39,25 @@ for (const [part, swatches] of Object.entries(colors)) {
   assert.deepEqual(Object.keys(swatches).sort(), [...options[part]].sort())
   for (const hex of Object.values(swatches))
     assert.match(hex, /^#[a-f0-9]{6}$/i)
+}
+for (const [part, models] of Object.entries(additions)) {
+  for (const name of models) {
+    for (const skinColor of options.skinColor) {
+      for (const avatarStyle of options.avatarStyle) {
+        const props = { ...base, skinColor, avatarStyle }
+        const selected = { ...props, [part]: name }
+        const svg = renderAvatar(selected)
+        assert.equal(
+          svg,
+          renderToStaticMarkup(
+            React.createElement(Avatar, { ...selected, idPrefix: "image" })
+          )
+        )
+        assert.notEqual(svg, renderAvatar(props), name)
+        assert.doesNotMatch(svg, /undefined|NaN/)
+      }
+    }
+  }
 }
 assert.deepEqual(generateAvatar("0"), generateAvatar(0))
 assert.deepEqual(generateAvatar(0), {

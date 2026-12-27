@@ -1,5 +1,10 @@
-import { options, colors } from "./options.json"
+import { options as originalPool, colors } from "./options.json"
+import additions from "./originals.json"
 import pieceTypes from "../packages/keaavatar/pieces.json"
+const options = { ...originalPool }
+for (const key of Object.keys(additions) as (keyof typeof additions)[])
+  options[key] = [...originalPool[key], ...additions[key]]
+
 export type Part = keyof typeof options
 export type Avatar = Record<Part, string>
 
@@ -91,7 +96,7 @@ export function generateAvatar(
   const random = seed === undefined ? Math.random : seededRandom(seed)
   const result = { ...classic }
   for (const key of Object.keys(options) as Part[]) {
-    const values = options[key]
+    const values = seed === undefined ? options[key] : originalPool[key]
     result[key] = values[Math.floor(random() * values.length)]
   }
   if (random() < 0.65) result.facialHairType = "Blank"

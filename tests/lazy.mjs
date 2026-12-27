@@ -1,3 +1,4 @@
+import additions from "../lib/originals.json" with { type: "json" }
 import assert from "node:assert/strict"
 import { basename } from "node:path"
 import { gzipSync } from "node:zlib"
@@ -70,6 +71,16 @@ export async function checkLazy({
       { pieceType: "eyes", eyeType: "Wink" },
       { ...lib.presets["studio-v1"] },
       { ...lib.presets["winter-v1"] },
+      ...Array.from(
+        { length: Math.max(...Object.values(additions).map((v) => v.length)) },
+        (_, i) =>
+          Object.fromEntries(
+            Object.entries(additions).map(([key, values]) => [
+              key,
+              values[i % values.length],
+            ])
+          )
+      ),
     ]) {
       if (props.graphicType === "Diamond") {
         await page.reload()

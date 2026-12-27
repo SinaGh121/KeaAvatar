@@ -1,0 +1,41 @@
+{
+  "topType": [
+    "ShortHairLowFade",
+    "ShortHairBuzzCut",
+    "ShortHairTaperCurls",
+    "LongHairHighPonytail",
+    "LongHairDoubleBuns",
+    "LongHairBoxBraids",
+    "ShortHairCornrows",
+    "LongHairWaves",
+    "LongHairSweptBack"
+  ],
+  "clotheType": [
+    "DenimJacket",
+    "Polo",
+    "Turtleneck",
+    "VarsityJacket",
+    "OpenOvershirt",
+    "Scrubs"
+  ],
+  "accessoriesType": [
+    "ThinRectangle",
+    "CatEye",
+    "Aviator",
+    "Rimless"
+  ],
+  "mouthType": [
+    "ClosedSmile",
+    "HalfSmile"
+  ],
+  "eyeType": [
+    "Relaxed"
+  ],
+  "eyebrowType": [
+    "OneRaised"
+  ],
+  "facialHairType": [
+    "Stubble",
+    "Goatee"
+  ]
+}

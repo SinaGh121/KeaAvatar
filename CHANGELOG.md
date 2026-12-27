@@ -10,6 +10,11 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.3.0 - 2026-12-27
+
+- Added 25 original models including Swept Back to the editor and React builds. Seeded selection still uses the original pool.
+- Added a usage guide for downloads, editable links, embeds and React. Eye thumbnails now show expressions without glasses.
+
 ## 1.2.1 - 2026-12-27
 
 - Fixed skin-colored fringes along clothing edges in the React package, editor and image API.
