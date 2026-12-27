@@ -65,6 +65,9 @@ test("mobile layout and theme persistence", async ({ page }) => {
 test("legacy defaults and embed snippets", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await page.goto("/?topType=WinterHat2")
+  await expect(
+    page.getByRole("navigation").getByRole("link", { name: "npm" })
+  ).toHaveAttribute("href", "https://www.npmjs.com/package/keaavatar")
   await expect(page.getByRole("button", { name: "Blue 01" })).toHaveAttribute(
     "aria-pressed",
     "true"
@@ -73,7 +76,21 @@ test("legacy defaults and embed snippets", async ({ page, context }) => {
   const dialog = page.getByRole("dialog")
   for (const key of ["HTML", "React", "SVG", "PNG"]) {
     await dialog.getByRole("tab", { name: key }).click()
-    const value = await dialog.getByRole("textbox").inputValue()
+    if (key === "React") {
+      await expect(dialog.getByLabel("Install package")).toHaveValue(
+        "npm install keaavatar"
+      )
+      await dialog.getByRole("button", { name: "Copy install command" }).click()
+      await expect(dialog.getByRole("status")).toHaveText(
+        "Install command copied"
+      )
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        "npm install keaavatar"
+      )
+    }
+    const value = await dialog
+      .getByRole("textbox", { name: new RegExp("^" + key + " ") })
+      .inputValue()
     expect(value).toContain("WinterHat2")
     expect(value).toContain("BlazerShirt")
     await dialog.getByRole("button", { name: "Copy " + key }).click()

@@ -19,3 +19,7 @@ Verified the four desktop palettes and mobile page layout. All five browser test
 ## npm release
 
 Published keaavatar 1.0.0 as latest. Verified the registry checksum against the GitHub archive and rendered a portrait after a clean install under both names. Documentation-only push with no Actions workflows or queued jobs.
+
+## npm links
+
+Added the package link and a separate React install command. Verified both clipboard actions at 320px and 1280px. No Actions workflows or queued jobs before push.

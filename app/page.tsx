@@ -62,6 +62,12 @@ export default function Home() {
             >
               GitHub
             </a>
+            <a
+              href="https://www.npmjs.com/package/keaavatar"
+              className="text-sm font-medium hover:underline"
+            >
+              npm
+            </a>
             <Button
               variant="ghost"
               size="icon"

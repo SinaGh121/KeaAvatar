@@ -11,8 +11,16 @@ import {
 } from "@/components/ui/dialog"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Field, FieldLabel } from "@/components/ui/field"
+import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+  InputGroupButton,
+} from "@/components/ui/input-group"
 import { Textarea } from "@/components/ui/textarea"
 import type { Avatar } from "@/lib/config"
+
+const installCommand = "npm install keaavatar"
 
 export function Embed({ avatar }: { avatar: Avatar }) {
   const [status, setStatus] = useState("")
@@ -37,7 +45,7 @@ export function Embed({ avatar }: { avatar: Avatar }) {
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value)
-      setStatus("Copied")
+      setStatus(value === installCommand ? "Install command copied" : "Copied")
     } catch {
       setStatus("Select the text and copy it manually.")
     }
@@ -70,12 +78,38 @@ export function Embed({ avatar }: { avatar: Avatar }) {
               className="flex flex-col gap-4 pt-2"
             >
               {key === "React" && (
-                <a
-                  className="underline"
-                  href="https://github.com/SinaGh121/KeaAvatar#react"
-                >
-                  Install the React package
-                </a>
+                <Field>
+                  <div className="flex items-center justify-between gap-2">
+                    <FieldLabel htmlFor="install-command">
+                      Install package
+                    </FieldLabel>
+                    <a
+                      className="text-sm underline"
+                      href="https://github.com/SinaGh121/KeaAvatar#react"
+                    >
+                      Guide
+                    </a>
+                  </div>
+                  <InputGroup>
+                    <InputGroupInput
+                      id="install-command"
+                      readOnly
+                      value={installCommand}
+                      onFocus={(event) => event.target.select()}
+                      className="font-mono text-sm"
+                    />
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupButton
+                        size="icon-xs"
+                        aria-label="Copy install command"
+                        title="Copy install command"
+                        onClick={() => copy(installCommand)}
+                      >
+                        <Copy />
+                      </InputGroupButton>
+                    </InputGroupAddon>
+                  </InputGroup>
+                </Field>
               )}
               <Field>
                 <FieldLabel htmlFor={"embed-" + key}>
