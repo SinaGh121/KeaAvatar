@@ -11,3 +11,7 @@ Verified the production build, 163 renderer comparisons, two Chrome tests and li
 ## Version 1
 
 Checked 163 original SVG outputs, 176 React pixel comparisons, four browser flows, live image routes and the package on React 17, 18 and 19. Deployed with Wrangler. No Actions workflows or queued jobs before the release push. Registry publication requires npm authentication.
+
+## Editor scrolling
+
+Verified the four desktop palettes and mobile page layout. All five browser tests passed. No Actions workflows or queued jobs before the UI push.

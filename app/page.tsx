@@ -76,7 +76,7 @@ export default function Home() {
           </div>
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-6 sm:py-12 lg:py-[clamp(1rem,calc(50dvh-23.5rem),3rem)]">
         <Editor />
       </main>
       <footer className="border-t">

@@ -1,3 +1,4 @@
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Embed } from "./embed"
 import { renderAvatar } from "@/lib/render"
 import { useEffect, useMemo, useState } from "react"
@@ -147,7 +148,7 @@ function Customizer() {
           </CardAction>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-5">
-          <div className="w-full max-w-48 lg:max-w-80">
+          <div className="w-full max-w-48 lg:max-w-[clamp(11rem,calc((100dvh-29.5rem)*264/280),20rem)]">
             <Portrait src={src} alt="Your avatar" />
           </div>
           <ToggleGroup
@@ -198,9 +199,9 @@ function Customizer() {
           </span>
         </CardContent>
       </Card>
-      <Card>
-        <CardContent>
-          <Tabs defaultValue="hair">
+      <Card className="min-w-0 lg:self-stretch lg:[contain:size]">
+        <CardContent className="flex min-h-0 flex-1 flex-col">
+          <Tabs defaultValue="hair" className="min-h-0 flex-1">
             <TabsList className="w-full">
               {(
                 [
@@ -216,53 +217,76 @@ function Customizer() {
                 </TabsTrigger>
               ))}
             </TabsList>
-            <TabsContent value="hair" className="pt-4">
-              <FieldGroup>
-                {picker("topType", "Hair & headwear")}
-                {hat
+            <LibraryTab
+              value="hair"
+              palette={
+                hat
                   ? picker("hatColor", "Headwear color")
-                  : hair && picker("hairColor", "Hair color")}
-              </FieldGroup>
-            </TabsContent>
-            <TabsContent value="face" className="pt-4">
-              <FieldGroup>
-                {picker("skinColor", "Skin tone")}
-                {picker("eyeType", "Eyes")}
-                {picker("eyebrowType", "Eyebrows")}
-                {picker("mouthType", "Mouth")}
-              </FieldGroup>
-            </TabsContent>
-            <TabsContent value="extras" className="pt-4">
-              <FieldGroup>
-                {avatar.topType === "Eyepatch" ? (
-                  <p>Remove the eyepatch to wear glasses.</p>
-                ) : (
-                  picker("accessoriesType", "Glasses")
-                )}
-                {avatar.topType === "Hijab" ? (
-                  <p>Facial hair is hidden by this headwear.</p>
-                ) : (
-                  <>
-                    {picker("facialHairType", "Facial hair")}
-                    {avatar.facialHairType !== "Blank" &&
-                      picker("facialHairColor", "Facial hair color")}
-                  </>
-                )}
-              </FieldGroup>
-            </TabsContent>
-            <TabsContent value="outfit" className="pt-4">
-              <FieldGroup>
-                {picker("clotheType", "Clothing")}
-                {!avatar.clotheType.startsWith("Blazer") &&
-                  picker("clotheColor", "Clothing color")}
-                {avatar.clotheType === "GraphicShirt" &&
-                  picker("graphicType", "Graphic")}
-              </FieldGroup>
-            </TabsContent>
+                  : hair && picker("hairColor", "Hair color")
+              }
+            >
+              {picker("topType", "Hair & headwear")}
+            </LibraryTab>
+            <LibraryTab value="face" palette={picker("skinColor", "Skin tone")}>
+              {picker("eyeType", "Eyes")}
+              {picker("eyebrowType", "Eyebrows")}
+              {picker("mouthType", "Mouth")}
+            </LibraryTab>
+            <LibraryTab
+              value="extras"
+              palette={
+                avatar.topType !== "Hijab" &&
+                avatar.facialHairType !== "Blank" &&
+                picker("facialHairColor", "Facial hair color")
+              }
+            >
+              {avatar.topType === "Eyepatch" ? (
+                <p>Remove the eyepatch to wear glasses.</p>
+              ) : (
+                picker("accessoriesType", "Glasses")
+              )}
+              {avatar.topType === "Hijab" ? (
+                <p>Facial hair is hidden by this headwear.</p>
+              ) : (
+                picker("facialHairType", "Facial hair")
+              )}
+            </LibraryTab>
+            <LibraryTab
+              value="outfit"
+              palette={
+                !avatar.clotheType.startsWith("Blazer") &&
+                picker("clotheColor", "Clothing color")
+              }
+            >
+              {picker("clotheType", "Clothing")}
+              {avatar.clotheType === "GraphicShirt" &&
+                picker("graphicType", "Graphic")}
+            </LibraryTab>
           </Tabs>
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+function LibraryTab({
+  value,
+  palette,
+  children,
+}: {
+  value: string
+  palette: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <TabsContent value={value} className="flex min-h-0 flex-col gap-4 pt-4">
+      {palette}
+      <ScrollArea className="-mx-2 min-h-0 lg:flex-1">
+        <div className="px-2 py-2 lg:pr-4">
+          <FieldGroup>{children}</FieldGroup>
+        </div>
+      </ScrollArea>
+    </TabsContent>
   )
 }
 

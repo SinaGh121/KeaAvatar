@@ -99,3 +99,32 @@ test("legacy standalone render mode", async ({ page }) => {
   )
   await expect(page.locator("header")).toBeHidden()
 })
+test("desktop palettes stay above the scrolling library", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 768 })
+  await page.goto(
+    "/?topType=WinterHat3&facialHairType=BeardLight&clotheType=GraphicShirt"
+  )
+  for (const [tab, color] of [
+    ["Hair", "Headwear color"],
+    ["Face", "Skin tone"],
+    ["Extras", "Facial hair color"],
+    ["Outfit", "Clothing color"],
+  ]) {
+    await page.getByRole("tab", { name: tab }).click()
+    const panel = page.getByRole("tabpanel", { name: tab, exact: true })
+    const palette = panel.getByRole("group", { name: color, exact: true })
+    const viewport = panel.locator('[data-slot="scroll-area-viewport"]')
+    await expect(palette).toBeVisible()
+    const top = (await palette.boundingBox())!.y
+    expect(top).toBeLessThan((await viewport.boundingBox())!.y)
+    const scroll = await viewport.evaluate((e) => {
+      e.scrollTop = e.scrollHeight
+      return e.scrollTop
+    })
+    if (tab === "Face" || tab === "Hair") expect(scroll).toBeGreaterThan(0)
+    expect((await palette.boundingBox())!.y).toBe(top)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight)
+    ).toBeLessThanOrEqual(768)
+  }
+})
