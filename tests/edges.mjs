@@ -30,6 +30,12 @@ export async function checkEdges(page, checkPng) {
     const overall = clotheType === "Overall"
     if (checkPng) {
       const [a, b] = sources.map(raster)
+      if (clotheType === "Polo") {
+        // The V opening exposes the neck down to the button placket.
+        const center = (y) => (y * 2 * 528 + 264) * 4
+        assert.notEqual(a[center(212)], b[center(212)])
+        assert.equal(a[center(222)], b[center(222)])
+      }
       for (let y = 396; y < 560; y++)
         for (let x = 0; x < 528; x++) {
           const dx = Math.abs(x - 264)

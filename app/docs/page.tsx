@@ -178,7 +178,8 @@ export default function Profile() {
               incomplete or invalid choice throws a RangeError.{" "}
               <code>decodeAvatar</code> returns null for an invalid or
               unsupported code. The helpers and short links require KeaAvatar
-              1.4.0 or later.
+              1.4.0 or later. Use 1.5.0 or later for K2 and K3 codes with the
+              new stubble, eyebrow or mouth options.
             </p>
             <Snippet
               label="Save and restore"

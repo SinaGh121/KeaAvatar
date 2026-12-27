@@ -19,6 +19,8 @@
 
 - [x] Add static documentation, interactive examples and a guide link.
 - [x] Add versioned avatar codes for the library, editor and image endpoints.
+- [x] Add light and heavy stubble, preserve legacy codes and align the Polo neckline.
+- [x] Add thick natural brows and a neutral closed mouth with portable codes.
 
 ## Artwork expansion (1.3.0)
 

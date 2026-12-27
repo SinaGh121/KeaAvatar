@@ -38,7 +38,7 @@ const worker = {
         headers: { "Access-Control-Allow-Origin": "*" },
       })
     const key = new Request(
-      url.origin + "/api/" + format + "?paint=4&" + new URLSearchParams(avatar)
+      url.origin + "/api/" + format + "?paint=5&" + new URLSearchParams(avatar)
     )
     const cache = caches.default
     let response = await cache.match(key)

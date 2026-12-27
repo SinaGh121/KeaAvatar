@@ -14,41 +14,47 @@ export const AvatarStyle = Object.freeze({
   Transparent: "Transparent",
 })
 
-const classic: Avatar = {
-  avatarStyle: "Circle",
-  topType: "ShortHairShortWaved",
-  hairColor: "BrownDark",
-  hatColor: "Blue03",
-  accessoriesType: "Round",
-  facialHairType: "Blank",
-  facialHairColor: "BrownDark",
-  clotheType: "Hoodie",
-  clotheColor: "PastelRed",
-  graphicType: "Bear",
-  eyeType: "Happy",
-  eyebrowType: "DefaultNatural",
-  mouthType: "Smile",
-  skinColor: "Light",
-}
+function makePresets() {
+  const classic: Avatar = {
+    avatarStyle: "Circle",
+    topType: "ShortHairShortWaved",
+    hairColor: "BrownDark",
+    hatColor: "Blue03",
+    accessoriesType: "Round",
+    facialHairType: "Blank",
+    facialHairColor: "BrownDark",
+    clotheType: "Hoodie",
+    clotheColor: "PastelRed",
+    graphicType: "Bear",
+    eyeType: "Happy",
+    eyebrowType: "DefaultNatural",
+    mouthType: "Smile",
+    skinColor: "Light",
+  }
 
-export const presets = {
-  "classic-v1": classic,
-  "winter-v1": {
-    ...classic,
-    topType: "WinterHat2",
-    hatColor: "Blue01",
-    accessoriesType: "Blank",
-    clotheColor: "Heather",
-  },
-  "studio-v1": {
-    ...classic,
-    topType: "LongHairBob",
-    clotheType: "GraphicShirt",
-    graphicType: "Diamond",
-    clotheColor: "Black",
-  },
+  const presets = {
+    "classic-v1": classic,
+    "winter-v1": {
+      ...classic,
+      topType: "WinterHat2",
+      hatColor: "Blue01",
+      accessoriesType: "Blank",
+      clotheColor: "Heather",
+    },
+    "studio-v1": {
+      ...classic,
+      topType: "LongHairBob",
+      clotheType: "GraphicShirt",
+      graphicType: "Diamond",
+      clotheColor: "Black",
+    },
+  }
+  for (const item of Object.values(presets)) Object.freeze(item)
+  Object.freeze(presets)
+  return presets
 }
-for (const group of [options, colors, presets]) {
+export const presets = /* @__PURE__ */ makePresets()
+for (const group of [options, colors]) {
   for (const item of Object.values(group)) Object.freeze(item)
   Object.freeze(group)
 }
@@ -94,7 +100,7 @@ export function generateAvatar(
   overrides: Partial<Avatar> = {}
 ): Avatar {
   const random = seed === undefined ? Math.random : seededRandom(seed)
-  const result = { ...classic }
+  const result = { ...presets["classic-v1"] }
   for (const key of Object.keys(options) as Part[]) {
     const values = seed === undefined ? options[key] : originalPool[key]
     result[key] = values[Math.floor(random() * values.length)]
@@ -111,32 +117,45 @@ export function generateAvatar(
 // K1 is an append-only wire format. Keep each option prefix in its original
 // order. New choices outside these bounds require a new encoder version.
 // 471,389,366,448,000 combinations fit in 49 bits (ten base-32 digits).
-const v1 = {
-  avatarStyle: 2,
-  topType: 44,
-  accessoriesType: 11,
-  hatColor: 15,
-  hairColor: 11,
-  facialHairType: 8,
-  facialHairColor: 9,
-  clotheType: 15,
-  clotheColor: 15,
-  graphicType: 11,
-  eyeType: 13,
-  eyebrowType: 13,
-  mouthType: 14,
-  skinColor: 7,
-} satisfies Record<Part, number>
+function codeFormats() {
+  const v1 = {
+    avatarStyle: 2,
+    topType: 44,
+    accessoriesType: 11,
+    hatColor: 15,
+    hairColor: 11,
+    facialHairType: 8,
+    facialHairColor: 9,
+    clotheType: 15,
+    clotheColor: 15,
+    graphicType: 11,
+    eyeType: 13,
+    eyebrowType: 13,
+    mouthType: 14,
+    skinColor: 7,
+  } satisfies Record<Part, number>
+  // K2 reserves four bits for facial hair and still fits ten digits.
+  const v2 = { ...v1, facialHairType: 16 }
+  const v3 = { ...v2, eyebrowType: 14, mouthType: 15 }
+  return { formats: [v1, v2, v3], fields: Object.keys(v1) as Part[] }
+}
+const wire = /* @__PURE__ */ codeFormats()
 const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
 export function encodeAvatar(avatar: Avatar): string {
-  let number = 0
-  for (const part of Object.keys(v1) as Part[]) {
+  const { formats, fields } = wire
+  const indices = fields.map((part) => {
     const index = options[part].indexOf(avatar?.[part])
-    if (index < 0 || index >= v1[part])
-      throw new RangeError("Invalid K1 field " + part)
-    number = number * v1[part] + index
-  }
+    if (index < 0) throw new RangeError("Invalid avatar field " + part)
+    return index
+  })
+  // Preserve existing codes by choosing the earliest compatible format.
+  const version = formats.findIndex((limits) =>
+    fields.every((part, i) => indices[i] < limits[part])
+  )
+  if (version < 0) throw new RangeError("Unsupported avatar selection")
+  const bounds = formats[version]
+  let number = fields.reduce((n, part, i) => n * bounds[part] + indices[i], 0)
   let digits = ""
   let check = 0
   for (let i = 0; i < 10; i++) {
@@ -145,24 +164,27 @@ export function encodeAvatar(avatar: Avatar): string {
     check = (check * 3 + digit) % 32
     number = Math.floor(number / 32)
   }
-  return "K1" + digits + alphabet[check]
+  return "K" + (version + 1) + digits + alphabet[(check + version) % 32]
 }
 
 export function decodeAvatar(code: string): Avatar | null {
   if (typeof code !== "string") return null
   const text = code.trim()
-  if (!/^K1[a-z0-9]{11}$/i.test(text)) return null
+  if (!/^K[123][a-z0-9]{11}$/i.test(text)) return null
   const normalized = text.toUpperCase()
+  const bounds = wire.formats[Number(normalized[1]) - 1]
   let number = 0
   for (const char of normalized.slice(2, 12)) {
     const digit = alphabet.indexOf(char)
     if (digit < 0) return null
     number = number * 32 + digit
   }
-  const avatar = { ...classic }
-  for (const part of (Object.keys(v1) as Part[]).reverse()) {
-    avatar[part] = options[part][number % v1[part]]
-    number = Math.floor(number / v1[part])
+  const avatar = { ...presets["classic-v1"] }
+  for (const part of wire.fields.slice().reverse()) {
+    const value = options[part][number % bounds[part]]
+    if (!value) return null
+    avatar[part] = value
+    number = Math.floor(number / bounds[part])
   }
   return number === 0 && encodeAvatar(avatar) === normalized ? avatar : null
 }

@@ -26,16 +26,20 @@
   ],
   "mouthType": [
     "ClosedSmile",
-    "HalfSmile"
+    "HalfSmile",
+    "ClosedNeutral"
   ],
   "eyeType": [
     "Relaxed"
   ],
   "eyebrowType": [
-    "OneRaised"
+    "OneRaised",
+    "ThickNatural"
   ],
   "facialHairType": [
     "Stubble",
-    "Goatee"
+    "Goatee",
+    "StubbleLight",
+    "StubbleHeavy"
   ]
 }

@@ -139,3 +139,27 @@ Verified the tested archive digest and staged keaavatar@1.4.0 for npm approval. 
 ## Production documentation navigation
 
 Published GitHub release v1.4.0 and verified the image API on avatar.keacore.com. A production navigation requested an unavailable static route segment before falling back to HTML. Changed components/site-shell.tsx to navigate directly to /docs. Lint, type checks, build and both documentation tests passed.
+
+## Local stubble and Polo adjustments
+
+Added two stubble densities and aligned the Polo opening with its collar. Kept the original Stubble and K1 mapping. New facial hair choices use K2. Verified 190 SVG comparisons, 398 compatibility cases, PNG neckline pixels, 11 browser tests, React 17-19 package tests, lint, types, production build and local SVG/PNG equivalence. No release or deployment.
+
+Changed files
+- renderer/artwork/StubbleLight.jsx, renderer/artwork/StubbleHeavy.jsx, renderer/artwork/Polo.jsx
+- lib/originals.json, lib/catalog.ts, app/docs/examples.tsx
+- tests/render.mjs, tests/docs.spec.ts, tests/edges.mjs, tests/package.mjs
+- packages/keaavatar/README.md, ARCHITECTURE.md, TASKS.md, CHANGELOG.md, AI_WORK_LOG.md
+
+## Connected light stubble
+
+Joined both moustache tips to the jaw in renderer/artwork/StubbleLight.jsx at the original 22% opacity. Updated the image cache revision in worker/index.js and ARCHITECTURE.md after reproducing a stale response. Verified connected pixels at widths 66, 132, 264 and 528, renderer parity, local image API, lint, types, site tests and production build. Local only.
+
+## Local thick brows and closed neutral mouth
+
+Added renderer/artwork/ThickNatural.jsx and renderer/artwork/ClosedNeutral.jsx. Registered them in lib/originals.json. Updated lib/catalog.ts to preserve K1/K2, support K3 for new selections and omit unused presets and format data from component-only bundles. Updated tests/render.mjs, tests/docs.spec.ts, tests/package.mjs, packages/keaavatar/README.md, ARCHITECTURE.md, TASKS.md, CHANGELOG.md and AI_WORK_LOG.md.
+
+Compared both portraits using identical settings for the other 12 fields. Verified 2,100 combinations, lint, types, 192 SVG comparisons, 398 compatibility checks, 11 site tests, production build and packed React 17-19 consumers. Synchronous component 119999 gzip bytes. No deployment or publication.
+
+## 1.5.0 release preparation
+
+Updated packages/keaavatar/package.json, CHANGELOG.md, README.md and app/docs/page.tsx for version 1.5.0. Verified the release archive matches the tested SHA-512 digest. React 17-19, lint, type checks, production export and local SVG and PNG comparisons passed for K1, K2 and K3. The 1.4.0 npm stage was still pending at preparation time.

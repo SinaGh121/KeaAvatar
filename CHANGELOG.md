@@ -10,6 +10,12 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.5.0 - 2026-12-27
+
+- Added ThickNatural eyebrows and a ClosedNeutral mouth. Portraits using either new option use K3 codes.
+- Added StubbleLight and StubbleHeavy with K2 codes. Existing selections keep K1 codes.
+- Aligned the Polo neckline with its collar so the shirt no longer fills the V opening.
+
 ## 1.4.0 - 2026-12-27
 
 - Added /docs with live examples, project integration guides and code copying.

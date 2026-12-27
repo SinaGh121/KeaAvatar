@@ -365,7 +365,7 @@ export function CodeDemo() {
       {decoded ? (
         <ShortLinks key={value} avatar={decoded} />
       ) : (
-        <p role="alert">Enter a valid K1 code, such as K14RWVZ563E53.</p>
+        <p role="alert">Enter a valid avatar code, such as K14RWVZ563E53.</p>
       )}
     </div>
   )

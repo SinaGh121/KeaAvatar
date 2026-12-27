@@ -99,9 +99,38 @@ assert.throws(() => {
 // Freeze the index mapping for the published K1 wire format.
 const { encodeAvatar, decodeAvatar } = catalog
 assert.equal(
-  createHash("sha256").update(JSON.stringify(options)).digest("hex"),
+  createHash("sha256")
+    .update(
+      JSON.stringify({
+        ...options,
+        facialHairType: options.facialHairType.slice(0, 8),
+        eyebrowType: options.eyebrowType.slice(0, 13),
+        mouthType: options.mouthType.slice(0, 14),
+      })
+    )
+    .digest("hex"),
   "de908330868f6bbfddd263ee9d488525b3f154eef52b69ad14f589900939a796"
 )
+const polo = decodeAvatar("K16HJPHF82YEH")
+assert.equal(polo.facialHairType, "Stubble")
+assert.equal(encodeAvatar(polo), "K16HJPHF82YEH")
+for (const [facialHairType, code] of [
+  ["StubbleLight", "K2D35BMXCETA6"],
+  ["StubbleHeavy", "K2D35BZX6YV0Y"],
+]) {
+  const portrait = { ...polo, facialHairType }
+  assert.equal(encodeAvatar(portrait), code)
+  assert.deepEqual(decodeAvatar(code.toLowerCase()), portrait)
+  assert.equal(decodeAvatar(code.replace("K2", "K1")), null)
+}
+const neutral = {
+  ...decodeAvatar("K2D35BMXCETA6"),
+  eyebrowType: "ThickNatural",
+  mouthType: "ClosedNeutral",
+}
+assert.equal(encodeAvatar(neutral), "K3F3MYNNKARAB")
+assert.deepEqual(decodeAvatar("K3F3MYNNKARAB"), neutral)
+assert.equal(decodeAvatar("K2F3MYNNKARAB"), null)
 const classic = presets["classic-v1"]
 assert.equal(encodeAvatar(classic), "K14RWVZ563E53")
 assert.deepEqual(decodeAvatar(" k14rwvz563e53 "), classic)

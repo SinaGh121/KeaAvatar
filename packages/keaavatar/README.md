@@ -2,15 +2,15 @@
 
 React components for [KeaAvatar](https://avatar.keacore.com), based on Avataaars 2.0.0. Supports React 17, 18 and 19. Includes ESM, CommonJS and TypeScript declarations.
 
-Version 1.3.0 adds 25 original SVG layers by KeaAvatar contributors under MIT.
+The catalog includes 29 original SVG layers by KeaAvatar contributors under MIT.
 
 - `topType` includes `ShortHairLowFade`, `ShortHairBuzzCut`, `ShortHairTaperCurls`, `LongHairHighPonytail`, `LongHairDoubleBuns`, `LongHairBoxBraids`, `ShortHairCornrows`, `LongHairWaves`, `LongHairSweptBack`
 - `clotheType` includes `DenimJacket`, `Polo`, `Turtleneck`, `VarsityJacket`, `OpenOvershirt`, `Scrubs`
 - `accessoriesType` includes `ThinRectangle`, `CatEye`, `Aviator`, `Rimless`
-- `mouthType` includes `ClosedSmile`, `HalfSmile`
+- `mouthType` includes `ClosedSmile`, `HalfSmile`, `ClosedNeutral`
 - `eyeType` includes `Relaxed`
-- `eyebrowType` includes `OneRaised`
-- `facialHairType` includes `Stubble`, `Goatee`
+- `eyebrowType` includes `OneRaised`, `ThickNatural`
+- `facialHairType` includes `StubbleLight`, `Stubble`, `StubbleHeavy`, `Goatee`
 
 Use `topType="ShortHairLowFade"`, `clotheType="DenimJacket"`, `accessoriesType="ThinRectangle"` and `mouthType="ClosedSmile"` together or separately. Hair and jacket colors use the existing palettes. Unseeded random selections can include these models. Seeds keep the 1.2.1 selection pool unless you explicitly override a field.
 
@@ -47,7 +47,7 @@ export function Profile() {
 }
 ```
 
-Encoding requires all 14 valid choices and throws RangeError otherwise. Decoding ignores case and surrounding whitespace and returns null for an invalid or unknown code. The K1 format includes a check character for common typing errors. Seeds reproduce a generated starting point. Codes also preserve subsequent edits.
+Encoding requires all 14 valid choices and throws RangeError otherwise. Decoding ignores case and surrounding whitespace and returns null for an invalid or unknown code. ThickNatural or ClosedNeutral selects K3. Other portraits with StubbleLight or StubbleHeavy use K2. Earlier choices still produce K1 codes. All formats include a check character for common typing errors. Seeds reproduce a generated starting point. Codes also preserve subsequent edits.
 
 Append `?code=K16KBNQDB2W5B` to the editor, SVG or PNG endpoint. Explicit fields override the decoded values. A code takes priority over a preset or seed. Invalid codes produce HTTP 400 on the image endpoints.
 

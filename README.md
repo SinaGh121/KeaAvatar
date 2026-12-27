@@ -72,6 +72,10 @@ For local API tests build the site first, start `npx wrangler@4.177.0 dev --loca
 
 KeaAvatar is independently maintained. Preserve the original notices when redistributing the project.
 
+## 1.5.0 artwork and codes
+
+Try [light stubble, thick natural brows and a neutral mouth](https://avatar.keacore.com/?code=K3F3MYNNKARAB). The catalog also includes heavy stubble. The Polo collar now follows the neckline. Existing K1 codes still work. Use 1.5.0 or later to decode K2 and K3.
+
 ## 1.3.0 artwork
 
 Try [Swept Back with a denim jacket](https://avatar.keacore.com/?topType=LongHairSweptBack&clotheType=DenimJacket&clotheColor=Blue03&accessoriesType=ThinRectangle&mouthType=ClosedSmile). The 25 new models are available in the editor, image API and both React entry points. Existing seeds still generate the same choices. See the [complete list](packages/keaavatar/README.md).
