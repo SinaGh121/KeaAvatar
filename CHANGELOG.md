@@ -14,7 +14,7 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
-## 1.6.0 - Unreleased
+## 1.6.0 - 2026-12-27
 
 - Reduced synchronous bundle size with lossless SVG path storage and shared layer ID prefixes.
 - Added typed preloadAvatar to keaavatar/lazy for parallel model imports.
