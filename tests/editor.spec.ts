@@ -303,10 +303,13 @@ test("invalid links and denied clipboard access show feedback inside short dialo
   await page.getByRole("button", { name: "Share", exact: true }).click()
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("button", { name: "Copy png link" }).click()
-  await expect(dialog.getByRole("status")).toBeInViewport({ ratio: 0.99 })
+  // Scroll offsets round to whole pixels. Allow half a pixel on a 20px line.
+  const feedback = dialog.getByRole("status")
+  await expect(feedback).toContainText("copy it manually")
+  await expect(feedback).toBeInViewport({ ratio: 0.975 })
   await dialog.getByLabel("Open another avatar").fill("broken")
   await dialog.getByRole("button", { name: "Open", exact: true }).click()
-  await expect(dialog.getByRole("alert")).toBeInViewport({ ratio: 0.99 })
+  await expect(dialog.getByRole("alert")).toBeInViewport({ ratio: 0.975 })
 })
 
 test("mobile thumbnails draw near the viewport and refresh after scrolling", async ({
