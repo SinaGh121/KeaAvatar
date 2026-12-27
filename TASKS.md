@@ -8,3 +8,4 @@
 - [x] Publish keaavatar 1.0.0 to npm and verify the legacy alias.
 - [x] Prepare a local 1.0.1 archive and test compatibility with React 17, 18 and 19.
 - [x] Remove duplicate color fills in the web and React renderers and prepare the local 1.0.2 archive.
+- [x] Prepare and verify the local 1.1.0 library archive with typed configuration, SVG accessibility, sizing and editor examples.

@@ -55,3 +55,13 @@ Checked 163 SVG comparisons, 393 React pixel cases, Chrome hair edges at three s
 ## 1.0.2 release preparation
 
 Verified the tested archive digest and all 12 files before staging on npm. Confirmed all nine previously deployed violet brand assets match the repository changes. No GitHub Actions workflows or queued jobs were present before the release push.
+
+## Local 1.1.0 library
+
+Updated packages/keaavatar/{index.jsx,pieces.json,package.json,README.md} and renderer/package-build.js for typed selections, validation, development diagnostics, SVG metadata and sizing. Updated package.json, tests/library.mjs and tests/package.mjs for browser, PNG, TypeScript and packed React fixtures. Updated README.md, ARCHITECTURE.md, TASKS.md, CHANGELOG.md and this log. No publish or deployment.
+
+Lint, typecheck, production build, 163 web renders, 393 React pixel cases and six site tests passed. Checked React 17, 18 and 19 installations and hydration. Chrome, Firefox and WebKit passed the 25-SVG StrictMode probe. The first store emitted 64 notifications including initialization and 25 more on update. React Profiler recorded two commits in each phase. Preserved the existing notification contract.
+
+## 1.1.0 release preparation
+
+Verified the rebuilt archive against the tested SHA-512 digest and checked a legacy portrait and accessories piece across 1.0.2 and 1.1.0. Staged the same 12-file npm archive for public approval. Checked GitHub Actions workflows and queued runs before pushing.

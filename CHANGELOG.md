@@ -10,6 +10,11 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.1.0 - 2026-12-27
+
+- Added strict configuration types, per-option types, validateAvatarConfig and development warnings. Existing dynamic string props remain supported.
+- Added accessible SVG names, descriptions, decorative mode, square sizing, CSS length support for pieces and selected SVG attributes. Added browser, PNG and independent editor checks.
+
 ## 1.0.2 - 2026-12-27
 
 - Fixed edge halos on hair, hats, facial hair, skin, clothing and the circle background in the React package and web renderer. Preserved the original beard shades when SilverGray has no overlay.

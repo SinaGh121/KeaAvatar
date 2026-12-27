@@ -28,9 +28,9 @@ export function Profile() {
 }
 ```
 
-For a project with many existing imports, remove the old dependency and install the npm package under the previous name with `npm install avataaars@npm:keaavatar@1.0.0`. Use one renderer per app.
+For a project with many existing imports, remove the old dependency and install the npm package under the previous name with `npm install avataaars@npm:keaavatar@1`. Use one renderer per app.
 
-The public entry exports AvatarStyle, Piece, Avatar, Option, OptionContext and allOptions. React 19 removed legacy child context. For custom editors use the named Avatar with an optionContext prop or AvatarProvider.Provider. See the [package notes](packages/keaavatar/README.md). Private deep imports and legacy component instances are outside this compatibility target.
+The public entry exports AvatarStyle, Piece, Avatar, Option, OptionContext and allOptions. React 19 removed legacy child context. For custom editors use the named Avatar with an optionContext prop or AvatarProvider.Provider. For version 1.1, see the typed configs, validateAvatarConfig, accessible sizing and editor examples in the [package notes](packages/keaavatar/README.md). Private deep imports and legacy component instances are outside this compatibility target.
 
 ## Image API
 
@@ -48,7 +48,7 @@ Use Node.js 22 LTS or later and npm. Run `npm ci` followed by `npm run dev`. The
 
 Run `npm run lint`, `npm run typecheck` and `npm test`. Browser tests use installed Google Chrome and port 3198.
 
-Run `npm pack ./packages/keaavatar` to rebuild and pack the React library. Run `npm run test:package` before release to install a temporary archive in React 17, 18 and 19 fixtures and check TypeScript, alias imports, SSR and hydration in Chrome. This requires npm registry access or cached fixture dependencies. Neither command publishes a release.
+Run `npm pack ./packages/keaavatar` to rebuild and pack the React library. Run `npm run test:package` before release to install a temporary archive in React 17, 18 and 19 fixtures and check TypeScript, alias imports, SSR and hydration in Chrome. This requires npm registry access or cached fixture dependencies. Neither command publishes a release. Run `npm run test:library` with Chrome installed and Playwright Firefox and WebKit available (`npx playwright install firefox webkit`) for cross-browser SVG and editor integration checks.
 
 For local API tests build the site first, start `npx wrangler@4.177.0 dev --local --port 8789`, then run `node tests/api.mjs`.
 

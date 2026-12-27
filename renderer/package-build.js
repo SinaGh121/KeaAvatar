@@ -23,7 +23,10 @@ function patchArtwork(path, source) {
     text = updated
   }
   if (path === "avatar/index.tsx" || path === "avatar/piece.tsx") {
-    replace(/(<svg\s[^>]*)(>)/, "$1 {...this.props.svgProps}$2")
+    replace(
+      /(<svg\s[^>]*)(>)/,
+      "$1 {...this.props.svgProps}$2{this.props.svgMetadata}"
+    )
   }
   if (path === "avatar/index.tsx") {
     // The old unresolved mask isolated the transparent group in Chrome.
@@ -111,6 +114,7 @@ for (const format of ["esm", "cjs"]) {
   await build({
     entryPoints: [resolve(pkg, "index.jsx")],
     bundle: true,
+    define: { "process.env.NODE_ENV": "process.env.NODE_ENV" },
     external: ["react"],
     tsconfigRaw: { compilerOptions: { jsx: "react" } },
     format,
@@ -127,6 +131,9 @@ for (const name of ["Option", "OptionContext"])
     resolve(dist, name + ".d.ts")
   )
 const { options } = JSON.parse(await readFile("../lib/options.json", "utf8"))
+options.pieceType = JSON.parse(
+  await readFile(resolve(pkg, "pieces.json"), "utf8")
+)
 const values = Object.entries(options)
   .map(
     ([key, choices]) =>
@@ -143,19 +150,45 @@ import OptionContext from "./OptionContext";
 export { Option, OptionContext };
 export interface AvatarOptions {
 ${values}
-  pieceType: "top" | "clothe" | "graphics" | "accessories" | "accesories" | "facialHair" | "eyes" | "eyebrows" | "mouth" | "nose" | "skin";
 }
+${Object.keys(options)
+  .map(
+    (key) =>
+      "export type " +
+      (key === "avatarStyle"
+        ? "AvatarStyleValue"
+        : key[0].toUpperCase() + key.slice(1)) +
+      ' = AvatarOptions["' +
+      key +
+      '"];'
+  )
+  .join("\n")}
+export type AvatarConfig = Partial<Omit<AvatarOptions, "pieceType">>;
+export type PieceConfig = AvatarConfig & Pick<AvatarOptions, "pieceType">;
+export declare function validateAvatarConfig(input: unknown): { config: Partial<AvatarOptions>; invalidKeys: string[] };
 type LegacyOptions = { [K in keyof AvatarOptions]?: AvatarOptions[K] | (string & {}) };
 type SvgProps = Pick<React.SVGProps<SVGSVGElement>,
-  "className" | "style" | "width" | "height" | "viewBox" | "role" |
+  "id" | "preserveAspectRatio" | "opacity" | "className" | "style" | "width" | "height" | "viewBox" | "role" |
   "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-hidden" | "focusable">;
-export interface Props extends LegacyOptions, SvgProps {
+interface SharedProps extends LegacyOptions, SvgProps {
+  [key: \`data-\${string}\`]: string | number | boolean | undefined;
+  size?: string | number;
+  title?: string;
+  description?: string;
+  decorative?: boolean;
   idPrefix?: string;
   optionContext?: OptionContext;
+}
+export interface AvatarProps extends SharedProps {
+  /** @deprecated Only Piece uses pieceType. */
+  pieceType?: LegacyOptions["pieceType"];
+  /** @deprecated Only Piece uses pieceSize. */
   pieceSize?: string | number;
 }
-export type AvatarProps = Props;
-export type PieceProps = Props;
+export interface PieceProps extends SharedProps {
+  pieceSize?: string | number;
+}
+export interface Props extends PieceProps {}
 export declare function isAvatarOption<K extends keyof AvatarOptions>(key: K, value: unknown): value is AvatarOptions[K];
 export declare const allOptions: Option[];
 export declare enum AvatarStyle { Circle="Circle", Transparent="Transparent" }

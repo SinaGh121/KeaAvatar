@@ -78,6 +78,20 @@ try {
     assert.equal(req("avataaars").AvatarStyle.Circle, "Circle")
     assert.equal(lib.isAvatarOption("pieceType", "accesories"), true)
     assert.equal(lib.isAvatarOption("eyeType", "typo"), false)
+    const input = Object.freeze(
+      JSON.parse(
+        '{"pieceType":"accesories","eyeType":"typo","__proto__":{},"size":12,"mouthType":"Smile"}'
+      )
+    )
+    assert.deepEqual(lib.validateAvatarConfig(input), {
+      config: { pieceType: "accesories", mouthType: "Smile" },
+      invalidKeys: ["eyeType", "__proto__", "size"],
+    })
+    for (const bad of [null, [], false, "Smile"])
+      assert.deepEqual(lib.validateAvatarConfig(bad), {
+        config: {},
+        invalidKeys: ["$"],
+      })
     for (const [module, mode] of [
       ["nodenext", "nodenext"],
       ["esnext", "bundler"],
@@ -85,8 +99,19 @@ try {
       writeFileSync(
         join(cwd, "test.tsx"),
         `
-        import Avatar, { AvatarStyle, Piece, isAvatarOption, type AvatarOptions } from "keaavatar"
+        import Avatar, { AvatarStyle, Piece, isAvatarOption, type AvatarOptions, type AvatarConfig, type PieceConfig, type TopType, validateAvatarConfig } from "keaavatar"
         import Legacy from "avataaars"
+        const top: TopType = "LongHairBob"
+        const profile: AvatarConfig = { topType: top }
+        const piece: PieceConfig = { pieceType: "accesories" }
+        const checked: Partial<AvatarOptions> = validateAvatarConfig(profile).config
+        // @ts-expect-error A strict piece requires its selector.
+        const missing: PieceConfig = {}
+        // @ts-expect-error Invalid literal in a strict config.
+        const typo: AvatarConfig = { topType: "LongHairBobb" }
+        // @ts-expect-error Events are not forwarded.
+        const event = <Avatar onClick={() => {}} />
+        const sized = <Piece {...piece} size="2em" title="Eyes" description="Sample" decorative data-test="art" />
         const key: string = "LongHairBob"
         const strict: Partial<AvatarOptions> = { mouthType: "Smile" }
         // @ts-expect-error Unknown options must fail strict validation.
@@ -125,7 +150,7 @@ try {
       )
     }
     const props = [
-      { topType: "LongHairBob" },
+      { topType: "LongHairBob", title: "Author", description: "Bob", size: 96 },
       { idPrefix: "second", topType: "LongHairBob" },
     ]
     const render = () =>
