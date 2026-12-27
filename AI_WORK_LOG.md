@@ -15,3 +15,7 @@ Checked 163 original SVG outputs, 176 React pixel comparisons, four browser flow
 ## Editor scrolling
 
 Verified the four desktop palettes and mobile page layout. All five browser tests passed. No Actions workflows or queued jobs before the UI push.
+
+## npm release
+
+Published keaavatar 1.0.0 as latest. Verified the registry checksum against the GitHub archive and rendered a portrait after a clean install under both names. Documentation-only push with no Actions workflows or queued jobs.

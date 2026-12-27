@@ -12,7 +12,7 @@ Independent browser-based editor for Avataaars. Customize a portrait, share a li
 ## React
 
 ```sh
-npm install https://github.com/SinaGh121/KeaAvatar/releases/download/v1.0.0/keaavatar-1.0.0.tgz
+npm install keaavatar
 ```
 
 ```jsx
@@ -28,7 +28,7 @@ export function Profile() {
 }
 ```
 
-For a project with many existing imports, remove the old dependency and install the archive under the previous name with `npm install avataaars@https://github.com/SinaGh121/KeaAvatar/releases/download/v1.0.0/keaavatar-1.0.0.tgz`. Use one renderer per app.
+For a project with many existing imports, remove the old dependency and install the npm package under the previous name with `npm install avataaars@npm:keaavatar@1.0.0`. Use one renderer per app.
 
 The public entry exports AvatarStyle, Piece, Avatar, Option, OptionContext and allOptions. React 19 removed legacy child context. For custom editors use the named Avatar with an optionContext prop or AvatarProvider.Provider. See the [package notes](packages/keaavatar/README.md). Private deep imports and legacy component instances are outside this compatibility target.
 

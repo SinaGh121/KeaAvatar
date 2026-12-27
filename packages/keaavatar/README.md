@@ -2,7 +2,7 @@
 
 React components for [KeaAvatar](https://avatar.keacore.com), based on Avataaars 2.0.0. Supports React 17, 18 and 19. Includes ESM, CommonJS and TypeScript declarations.
 
-Install the [release tarball](https://github.com/SinaGh121/KeaAvatar/releases/download/v1.0.0/keaavatar-1.0.0.tgz) with npm.
+Run `npm install keaavatar` to install the [npm package](https://www.npmjs.com/package/keaavatar).
 
 ```jsx
 import Avatar, { Piece } from "keaavatar"
