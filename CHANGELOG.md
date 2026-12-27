@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added searchable third-party notices for both npm lockfiles and linked them from Credits & licenses.
+
 - Moved each palette above its choices. Desktop lists scroll independently while mobile keeps page scrolling.
 
 - Added the KeaAvatar editor with local Avataaars rendering, visual choices, history, sharing, dark mode and SVG and PNG export.

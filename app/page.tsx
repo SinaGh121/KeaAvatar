@@ -92,7 +92,7 @@ export default function Home() {
             <DialogTrigger render={<Button variant="link" />}>
               Credits & licenses
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-h-[90svh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Credits & licenses</DialogTitle>
                 <DialogDescription>
@@ -117,6 +117,13 @@ export default function Home() {
                   <a href="/licenses/sora.txt">Sora</a> ·{" "}
                   <a href="/licenses/renderer.txt">Renderer dependencies</a>
                 </p>
+                <a
+                  href="/THIRD_PARTY_NOTICES.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Third-party notices (Markdown)
+                </a>
               </div>
             </DialogContent>
           </Dialog>

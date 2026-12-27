@@ -106,6 +106,15 @@ test("legacy defaults and embed snippets", async ({ page, context }) => {
   await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Credits & licenses" }).click()
   await expect(page.getByRole("dialog")).toContainText("Pablo Stanley")
+  const notices = dialog.getByRole("link", {
+    name: "Third-party notices (Markdown)",
+  })
+  await expect(notices).toHaveAttribute("href", "/THIRD_PARTY_NOTICES.md")
+  const response = await page.request.get("/THIRD_PARTY_NOTICES.md")
+  expect(response.ok()).toBe(true)
+  expect(await response.text()).toBe(
+    await readFile("THIRD_PARTY_NOTICES.md", "utf8")
+  )
 })
 test("legacy standalone render mode", async ({ page }) => {
   await page.goto("/?__render__=1&topType=LongHairBob")

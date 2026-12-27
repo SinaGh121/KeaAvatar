@@ -52,6 +52,8 @@ Run `npm run package` then `npm pack ./packages/keaavatar` to build the React ar
 
 ## Credits and licenses
 
+[Third-party notices](THIRD_PARTY_NOTICES.md) are also [available on the website](https://avatar.keacore.com/THIRD_PARTY_NOTICES.md). After dependency changes, run `npm ci` and `python scripts/notices.py` from the repository root with Python 3.10+ and network access. Review the diff and commit the regenerated file. The script reads installed notices and verifies optional platform archives against the lockfiles before reading them. The website serves the checked-in file without running Python.
+
 - [Avataaars artwork](https://avataaars.com/) by Pablo Stanley.
 - [Avataaars React library](https://github.com/fangpenlin/avataaars) by Pablo Stanley and Fang-Pen Lin. [Full MIT notice](public/licenses/avataaars.txt).
 - [Original generator](https://getavataaars.com/) and [source](https://github.com/fangpenlin/avataaars-generator) by Fang-Pen Lin. [Full MIT notice](public/licenses/avataaars-generator.txt).

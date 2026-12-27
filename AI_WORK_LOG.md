@@ -23,3 +23,7 @@ Published keaavatar 1.0.0 as latest. Verified the registry checksum against the 
 ## npm links
 
 Added the package link and a separate React install command. Verified both clipboard actions at 320px and 1280px. No Actions workflows or queued jobs before push.
+
+## Dependency notices
+
+Generated THIRD_PARTY_NOTICES.md from both lockfiles and official license sources. Checked the static route, 636 package versions, notice anchors, renderer comparisons, lint, types and browser tests. No Actions workflows or queued jobs before the push.
