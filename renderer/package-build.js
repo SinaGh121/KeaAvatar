@@ -1,6 +1,7 @@
 import { build } from "esbuild"
 import { readFile, writeFile, copyFile, mkdir } from "node:fs/promises"
 import { resolve, relative } from "node:path"
+import { singlePaint } from "./paint.js"
 const pkg = resolve("../packages/keaavatar")
 const src = resolve("node_modules/avataaars/src")
 const dist = resolve(pkg, "dist")
@@ -15,7 +16,7 @@ for (const name of [
 
 function patchArtwork(path, source) {
   // Static design layer labels are repeated and never referenced by the art.
-  let text = source.replace(/\s+id=(?:"[^"]*"|'[^']*')/g, "")
+  let text = singlePaint(path, source).replace(/\s+id=(?:"[^"]*"|'[^']*')/g, "")
   function replace(pattern, replacement) {
     const updated = text.replace(pattern, replacement)
     if (updated === text) throw Error("Unexpected Avataaars source: " + path)

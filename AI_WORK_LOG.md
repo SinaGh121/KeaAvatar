@@ -32,6 +32,10 @@ Generated THIRD_PARTY_NOTICES.md from both lockfiles and official license source
 
 Added package-specific notices to the npm file list and README. Built the library and verified the notices, both licenses and README byte for byte in a temporary npm archive. No version change or publication.
 
+## Violet app icon
+
+Updated app/icon.svg, public marks, PNG assets and palette notes. Verified the deployed assets, light and dark headers and API. Lint, types, pixel checks and production build passed. The desktop palette test failed once and passed three isolated retries.
+
 ## React 1.0.1 local candidate
 
 Updated packages/keaavatar (entry, selector, manifest and README), renderer/package-build.js, root scripts, tests/compatibility.mjs, tests/package.mjs and project notes. Fixed module declarations, hydration, SVG references, accessibility props and invalid selection fallbacks. Identical React 17 SSR siblings need distinct idPrefix values before mount.
@@ -41,3 +45,13 @@ Lint, types, production build, six browser tests, 163 renderer cases and 387 pix
 ## 1.0.1 release preparation
 
 Verified all 12 archive files against the tested package. No GitHub Actions workflows or queued jobs were present before the release push. Used the same archive for npm staging and GitHub.
+
+## 1.0.2 local artwork fix
+
+Reviewed 113 upstream avatar TSX files and identified 46 duplicated paint layers. Updated renderer/paint.js, both renderer builds, renderer/index.js, the package selector and manifest, the Worker cache key, root test command, render and compatibility tests, and project notes. No changes to the upstream dependency.
+
+Checked 163 SVG comparisons, 393 React pixel cases, Chrome hair edges at three sizes on transparent, dark and white backgrounds, the local Worker API and an editor SVG download. Lint, types, six browser tests, production build and packed React 17/18/19 fixtures passed. The local 1.0.2 archive matched the tested digest. No publication or deployment.
+
+## 1.0.2 release preparation
+
+Verified the tested archive digest and all 12 files before staging on npm. Confirmed all nine previously deployed violet brand assets match the repository changes. No GitHub Actions workflows or queued jobs were present before the release push.

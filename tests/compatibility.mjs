@@ -1,4 +1,6 @@
 import { chromium } from "playwright"
+import { referenceSvg } from "./reference-svg.mjs"
+import { renderAvatar } from "../lib/render.js"
 import { createRequire } from "node:module"
 import { readFileSync } from "node:fs"
 import assert from "node:assert/strict"
@@ -60,6 +62,8 @@ for (const pieceType of [
   cases.push({ ...base, accessoriesType: "Round", pieceType, pieceSize: "100" })
 for (const graphicType of options.graphicType)
   cases.push({ pieceType: "graphics", pieceSize: "100", graphicType })
+for (const facialHairType of options.facialHairType)
+  cases.push({ ...base, facialHairType, facialHairColor: "SilverGray" })
 
 // Repeat the mixed portraits used in the original compatibility review.
 let seed = 71
@@ -104,12 +108,65 @@ try {
         })
         return pixels[0].every((value, i) => value === pixels[1][i])
       },
-      [before, after]
+      [referenceSvg(before), after]
     )
     assert.ok(match, JSON.stringify(props))
   }
   const draw = (component, props) =>
     renderToStaticMarkup(React.createElement(component, props))
+  for (const topType of ["LongHairMiaWallace", "LongHairBob"]) {
+    const props = {
+      topType,
+      avatarStyle: "Transparent",
+      hairColor: "BrownDark",
+    }
+    const counts = await page.evaluate(
+      async (sources) => {
+        const canvas = document.createElement("canvas")
+        const ctx = canvas.getContext("2d", { willReadFrequently: true })
+        const result = []
+        for (const svg of sources) {
+          const img = new Image()
+          img.src = "data:image/svg+xml," + encodeURIComponent(svg)
+          await img.decode()
+          let halos = 0
+          for (const width of [80, 264, 634]) {
+            canvas.width = width
+            // Above the forehead, only the brown hair and background are present.
+            canvas.height = Math.floor((width * 40) / 264)
+            let transparent
+            for (const bg of [null, 23, 255]) {
+              ctx.clearRect(0, 0, width, canvas.height)
+              if (bg !== null) {
+                ctx.fillStyle = "rgb(" + [bg, bg, bg].join(",") + ")"
+                ctx.fillRect(0, 0, width, canvas.height)
+              }
+              ctx.drawImage(img, 0, 0, width, (width * 280) / 264)
+              const data = ctx.getImageData(0, 0, width, canvas.height).data
+              if (bg === null) transparent = data
+              // A single paint of #4A312C composites linearly with the backdrop.
+              for (let i = 0; i < data.length; i += 4) {
+                const alpha = transparent[i + 3] / 255
+                const red = bg === null ? data[i] * alpha : data[i]
+                if (Math.abs(red - (74 * alpha + (bg ?? 0) * (1 - alpha))) > 4)
+                  halos++
+              }
+            }
+          }
+          result.push(halos)
+        }
+        return result
+      },
+      [
+        original(legacy.default, props),
+        renderAvatar(props),
+        draw(Avatar, props),
+        draw(Piece, { ...props, pieceType: "top" }),
+      ]
+    )
+    assert.ok(counts[0] > 0, topType + " upstream halo should be detected")
+    assert.deepEqual(counts.slice(1), [0, 0, 0], topType)
+  }
   for (const component of [Avatar, Piece]) {
     const markup = draw(component, {
       idPrefix: "profile",
@@ -141,7 +198,10 @@ try {
   const store = new OptionContext(allOptions)
   store.setData({ mouthType: "Smile" })
   assert.equal(store.getValue("mouthType"), "Smile")
-  console.log(cases.length, "React portraits and pieces match upstream pixels")
+  console.log(
+    cases.length,
+    "React portraits and pieces match single-paint reference pixels"
+  )
 } finally {
   await browser.close()
 }

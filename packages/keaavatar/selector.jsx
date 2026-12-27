@@ -5,7 +5,12 @@ export const Settings = React.createContext({})
 export const Prefix = React.createContext("")
 
 // Register only the options actually mounted, just like the original selector.
-export default function Selector({ option, defaultOption, children }) {
+export default function Selector({
+  option,
+  defaultOption,
+  children,
+  fallbackArtwork,
+}) {
   const { data, store } = React.useContext(Settings)
   const key = option.key
   const fallback =
@@ -34,7 +39,7 @@ export default function Selector({ option, defaultOption, children }) {
   // artwork without a color overlay in Avataaars 2.0.0.
   return (
     find(value) ??
-    (options[key]?.includes(value) ? null : find(fallback)) ??
+    (options[key]?.includes(value) ? fallbackArtwork : find(fallback)) ??
     null
   )
 }

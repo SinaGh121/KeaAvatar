@@ -1,6 +1,6 @@
 {
   "name": "keaavatar",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "scripts": {
     "prepack": "cd ../../renderer && node package-build.js"
   },

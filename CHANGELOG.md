@@ -10,6 +10,12 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.0.2 - 2026-12-27
+
+- Fixed edge halos on hair, hats, facial hair, skin, clothing and the circle background in the React package and web renderer. Preserved the original beard shades when SilverGray has no overlay.
+- Added edge checks against transparent, dark and white backgrounds.
+- Updated the web image cache key and included the violet website icons.
+
 ## 1.0.1 - 2026-12-27
 
 - Fixed ESM and CommonJS type resolution, React 17 hydration and SVG references.

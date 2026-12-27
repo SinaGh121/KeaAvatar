@@ -2,6 +2,7 @@ import { createRequire } from "node:module"
 import { readFileSync } from "node:fs"
 import assert from "node:assert/strict"
 import { renderAvatar } from "../lib/render.js"
+import { referenceSvg } from "./reference-svg.mjs"
 
 process.env.NODE_ENV = "production"
 const requireRenderer = createRequire(
@@ -27,8 +28,10 @@ for (const [part, values] of Object.entries(options)) {
     const props = { ...base, [part]: value }
     if (part === "hatColor") props.topType = "Turban"
     const original = renderToStaticMarkup(React.createElement(Avatar, props))
-    assert.ok(renderAvatar(props) === original, part + " " + value)
+    const expected = referenceSvg(original)
+    assert.notEqual(expected, original)
+    assert.ok(renderAvatar(props) === expected, part + " " + value)
     count++
   }
 }
-console.log(count, "SVGs matched upstream")
+console.log(count, "SVGs matched upstream with only paint duplicates removed")
