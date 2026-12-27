@@ -14,4 +14,6 @@ The static editor shares lib/config.ts with worker/index.js. Cloudflare routes /
 
 The separate React library in packages/keaavatar uses the host React instance. renderer/package-build.js bundles the pinned upstream TSX art with a modern selector and scoped SVG IDs. Generated files stay in dist and ship in the release archive. The browser editor retains its isolated React 17 renderer.
 
+The package prepack hook rebuilds the ESM and CommonJS entries and their declarations. React 18 and 19 use useId. React 17 derives its initial prefix from the artwork options, then assigns an instance ID on mount. Supply a unique idPrefix for identical server-rendered React 17 siblings and independent roots. The build removes unused design IDs and dangling mask references. The public catalog types come from lib/options.json.
+
 Brand artwork comes from Coolicons 5.5.0 Duotone Round face-wink in design/face-wink.svg. Light uses #1447e6 on white (6.83:1) and #eff6ff fill at 20%. Dark uses #8ec5ff on #0a0a0a (10.92:1) and #162456 fill at 20%. The dark stroke measures 5.24:1 on #41464e. The header follows the saved theme, the SVG favicon follows browser appearance. The family footer uses the KeaCore Standard mark.

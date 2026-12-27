@@ -10,6 +10,13 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.0.1 - 2026-12-27
+
+- Fixed ESM and CommonJS type resolution, React 17 hydration and SVG references.
+- Added stable ID prefixes, SVG sizing and accessibility props, catalog validation and defaults for unsupported choices.
+- Added a prepack build and verified the archive with isolated React 17, 18 and 19 consumers.
+- Added package-specific third-party notices to the npm distribution.
+
 ## 1.0.0
 
 - Added the React package, individual Piece rendering, migration guide and copyable React, HTML and image URLs.

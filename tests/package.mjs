@@ -1,0 +1,199 @@
+import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+import { chromium } from "playwright"
+
+const renderer = createRequire(resolve("renderer/package.json"))
+const { buildSync } = renderer("esbuild")
+const root = mkdtempSync(join(tmpdir(), "keaavatar-pack-"))
+const npm = (...args) =>
+  execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
+    encoding: "utf8",
+  })
+const browser = await chromium.launch({ channel: "chrome" })
+try {
+  const [pack] = JSON.parse(
+    npm("pack", "./packages/keaavatar", "--json", "--pack-destination", root)
+  )
+  const archive = "../" + pack.filename
+  console.log(pack.integrity)
+  for (const path of [
+    "LICENSE",
+    "AVATAAARS-LICENSE.txt",
+    "THIRD_PARTY_NOTICES.md",
+    "dist/index.mjs",
+    "dist/index.cjs",
+    "dist/index.d.ts",
+    "dist/index.d.mts",
+    "dist/index.d.cts",
+    "dist/Option.d.ts",
+    "dist/OptionContext.d.ts",
+  ]) {
+    assert.ok(
+      pack.files.some((file) => file.path === path && file.size > 0),
+      path
+    )
+  }
+  for (const [version, types] of [
+    ["17.0.2", "17.0.95"],
+    ["18.3.1", "18.3.33"],
+    ["19.3.1", "19.3.4"],
+  ]) {
+    const cwd = join(root, version)
+    mkdirSync(cwd)
+    writeFileSync(
+      join(cwd, "package.json"),
+      JSON.stringify({
+        private: true,
+        type: "module",
+        dependencies: {
+          react: version,
+          "react-dom": version,
+          "@types/react": types,
+          keaavatar: "file:" + archive,
+          avataaars: "file:" + archive,
+        },
+      })
+    )
+    execFileSync(
+      process.execPath,
+      [
+        process.env.npm_execpath,
+        "install",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--prefer-offline",
+      ],
+      { cwd, stdio: "inherit" }
+    )
+
+    const req = createRequire(join(cwd, "package.json"))
+    const react = req("react")
+    const lib = req("keaavatar")
+    assert.equal(react.version, version)
+    assert.equal(req("avataaars").AvatarStyle.Circle, "Circle")
+    assert.equal(lib.isAvatarOption("pieceType", "accesories"), true)
+    assert.equal(lib.isAvatarOption("eyeType", "typo"), false)
+    for (const [module, mode] of [
+      ["nodenext", "nodenext"],
+      ["esnext", "bundler"],
+    ]) {
+      writeFileSync(
+        join(cwd, "test.tsx"),
+        `
+        import Avatar, { AvatarStyle, Piece, isAvatarOption, type AvatarOptions } from "keaavatar"
+        import Legacy from "avataaars"
+        const key: string = "LongHairBob"
+        const strict: Partial<AvatarOptions> = { mouthType: "Smile" }
+        // @ts-expect-error Unknown options must fail strict validation.
+        const bad: Partial<AvatarOptions> = { mouthType: "typo" }
+        export const view = <><Avatar topType={key} avatarStyle={AvatarStyle.Circle} {...strict} />
+          <Piece pieceSize={80} pieceType="accesories" aria-label="Glasses" />
+          <Legacy idPrefix="profile" /></>
+        if (isAvatarOption("topType",key)) { const valid: AvatarOptions["topType"] = key }
+      `
+      )
+      const files = ["test.tsx"]
+      if (mode === "nodenext") {
+        writeFileSync(
+          join(cwd, "test.cts"),
+          'import lib = require("keaavatar"); lib.default({}); lib.Piece({pieceType:"eyes"})'
+        )
+        files.push("test.cts")
+      }
+      execFileSync(
+        process.execPath,
+        [
+          resolve("node_modules/typescript/bin/tsc"),
+          "--strict",
+          "--noEmit",
+          "--jsx",
+          "react-jsx",
+          "--target",
+          "es2022",
+          "--module",
+          module,
+          "--moduleResolution",
+          mode,
+          ...files,
+        ],
+        { cwd, stdio: "inherit" }
+      )
+    }
+    const props = [
+      { topType: "LongHairBob" },
+      { idPrefix: "second", topType: "LongHairBob" },
+    ]
+    const render = () =>
+      req("react-dom/server").renderToString(
+        react.createElement(
+          "section",
+          null,
+          ...props.map((p) => react.createElement(lib.default, p))
+        )
+      )
+    const html = render()
+    assert.equal(render(), html)
+    const legacy = version.startsWith("17.")
+    const client = buildSync({
+      stdin: {
+        resolveDir: cwd,
+        contents: `
+      import React from "react"
+      import Avatar from "keaavatar"
+      import { ${legacy ? "hydrate" : "hydrateRoot"} } from "react-dom${legacy ? "" : "/client"}"
+      const root=document.querySelector("main")
+      function App(){
+        const [mouth,setMouth]=React.useState(undefined)
+        React.useEffect(()=>{window.change=()=>setMouth("Smile")},[])
+        return React.createElement("section",null,...${JSON.stringify(props)}.map(p=>React.createElement(Avatar,{...p,mouthType:mouth})))
+      }
+      const app=React.createElement(App)
+      ${legacy ? "hydrate(app,root)" : "hydrateRoot(root,app)"}
+    `,
+      },
+      bundle: true,
+      write: false,
+      define: { "process.env.NODE_ENV": '"development"' },
+    })
+    const page = await browser.newPage()
+    const errors = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text())
+    })
+    await page.setContent("<main>" + html + "</main>")
+    await page.addScriptTag({ content: client.outputFiles[0].text })
+    await page.waitForFunction(() => window.change !== undefined)
+    const start = await page.locator("section").innerHTML()
+    await page.evaluate(() => window.change())
+    await page.waitForFunction(
+      (old) => document.querySelector("section").innerHTML !== old,
+      start
+    )
+    assert.deepEqual(errors, [])
+    assert.equal(
+      await page.evaluate(() => {
+        const ids = Array.from(
+          document.querySelectorAll("svg [id]"),
+          (el) => el.id
+        )
+        return ids.length === new Set(ids).size
+      }),
+      true
+    )
+    await page.close()
+    console.log(
+      pack.filename,
+      version,
+      "passed types, alias, SSR, hydration and update checks"
+    )
+  }
+} finally {
+  await browser.close()
+  rmSync(root, { recursive: true, force: true })
+}

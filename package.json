@@ -12,7 +12,8 @@
     "postinstall": "npm ci --prefix renderer && npm run renderer",
     "renderer": "cd renderer && node build.js",
     "test": "npm run package && node tests/render.mjs && node tests/compatibility.mjs && playwright test",
-    "package": "cd renderer && node package-build.js"
+    "package": "cd renderer && node package-build.js",
+    "test:package": "node tests/package.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

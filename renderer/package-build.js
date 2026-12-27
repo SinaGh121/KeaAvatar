@@ -5,6 +5,53 @@ const pkg = resolve("../packages/keaavatar")
 const src = resolve("node_modules/avataaars/src")
 const dist = resolve(pkg, "dist")
 await mkdir(dist, { recursive: true })
+for (const name of [
+  "LICENSE",
+  "AVATAAARS-LICENSE.txt",
+  "THIRD_PARTY_NOTICES.md",
+]) {
+  if (!(await readFile(resolve(pkg, name), "utf8")).trim()) throw Error(name)
+}
+
+function patchArtwork(path, source) {
+  // Static design layer labels are repeated and never referenced by the art.
+  let text = source.replace(/\s+id=(?:"[^"]*"|'[^']*')/g, "")
+  function replace(pattern, replacement) {
+    const updated = text.replace(pattern, replacement)
+    if (updated === text) throw Error("Unexpected Avataaars source: " + path)
+    text = updated
+  }
+  if (path === "avatar/index.tsx" || path === "avatar/piece.tsx") {
+    replace(/(<svg\s[^>]*)(>)/, "$1 {...this.props.svgProps}$2")
+  }
+  if (path === "avatar/index.tsx") {
+    // The old unresolved mask isolated the transparent group in Chrome.
+    // The float just below 1 preserves that layer and rounds to 255 alpha.
+    replace(
+      "mask={'url(#' + mask2 + ')'}",
+      "mask={circle ? 'url(#' + mask2 + ')' : undefined} opacity={circle ? undefined : 0.99999994}"
+    )
+    replace("<desc>Created with getavataaars.com</desc>", "")
+  }
+  if (path === "avatar/piece.tsx") {
+    replace(' maskID="1234"', "")
+    replace(' maskID="5678"', "")
+  }
+  if (path === "avatar/Skin.tsx" || path === "avatar/clothes/Graphics.tsx") {
+    // Keep the original graphics compositing layer for edge antialiasing
+    // without referencing the standalone piece's nonexistent mask.
+    const layer =
+      path === "avatar/clothes/Graphics.tsx"
+        ? " opacity={this.props.maskID ? undefined : 0.99999994}"
+        : ""
+    replace(
+      /mask=\{`url\(#\$\{this.props.maskID\}\)`\}/g,
+      "mask={this.props.maskID ? 'url(#' + this.props.maskID + ')' : undefined}" +
+        layer
+    )
+  }
+  return text
+}
 const plugin = {
   name: "modern-context",
   setup(builder) {
@@ -21,8 +68,11 @@ const plugin = {
     }))
     // Make original SVG references deterministic for hydration and unique per portrait.
     builder.onLoad({ filter: /\.tsx$/ }, async ({ path }) => {
-      const text = await readFile(path, "utf8")
-      if (!text.includes("uniqueId(")) return
+      const text = patchArtwork(
+        relative(src, path).replaceAll("\\", "/"),
+        await readFile(path, "utf8")
+      )
+      if (!text.includes("uniqueId(")) return { contents: text, loader: "tsx" }
       const file = relative(src, path).replace(/[^a-zA-Z0-9]/g, "_")
       const contents = text
         .replace(
@@ -75,29 +125,51 @@ for (const name of ["Option", "OptionContext"])
     "node_modules/avataaars/dist/options/" + name + ".d.ts",
     resolve(dist, name + ".d.ts")
   )
-const upstream = await readFile(
-  "node_modules/avataaars/dist/index.d.ts",
-  "utf8"
-)
-await writeFile(
-  resolve(dist, "index.d.ts"),
-  'import * as React from "react";\nimport Option from "./Option";\nimport OptionContext from "./OptionContext";\n' +
-    upstream
-      .slice(
-        upstream.indexOf("export interface Props"),
-        upstream.indexOf("export default class")
-      )
-      .replace(
-        "avatarStyle: string;",
-        "avatarStyle?: string; hatColor?: string; optionContext?: OptionContext;"
-      ) +
-    `
-export {Option,OptionContext};
+const { options } = JSON.parse(await readFile("../lib/options.json", "utf8"))
+const values = Object.entries(options)
+  .map(
+    ([key, choices]) =>
+      "  " +
+      key +
+      ": " +
+      choices.map((value) => JSON.stringify(value)).join(" | ") +
+      ";"
+  )
+  .join("\n")
+const types = `import * as React from "react";
+import Option from "./Option";
+import OptionContext from "./OptionContext";
+export { Option, OptionContext };
+export interface AvatarOptions {
+${values}
+  pieceType: "top" | "clothe" | "graphics" | "accessories" | "accesories" | "facialHair" | "eyes" | "eyebrows" | "mouth" | "nose" | "skin";
+}
+type LegacyOptions = { [K in keyof AvatarOptions]?: AvatarOptions[K] | (string & {}) };
+type SvgProps = Pick<React.SVGProps<SVGSVGElement>,
+  "className" | "style" | "width" | "height" | "viewBox" | "role" |
+  "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-hidden" | "focusable">;
+export interface Props extends LegacyOptions, SvgProps {
+  idPrefix?: string;
+  optionContext?: OptionContext;
+  pieceSize?: string | number;
+}
+export type AvatarProps = Props;
+export type PieceProps = Props;
+export declare function isAvatarOption<K extends keyof AvatarOptions>(key: K, value: unknown): value is AvatarOptions[K];
 export declare const allOptions: Option[];
 export declare enum AvatarStyle { Circle="Circle", Transparent="Transparent" }
 export declare const AvatarProvider: React.Context<OptionContext|null>;
 export declare class Avatar extends React.Component<Props> {}
-export default function AvatarComponent(props: Props): React.ReactElement;
-export declare function Piece(props: Props): React.ReactElement;
+export default function AvatarComponent(props: AvatarProps): React.ReactElement;
+export declare function Piece(props: PieceProps): React.ReactElement;
+`
+// Keep one set of nominal Option classes across both module formats.
+for (const name of ["index.d.ts", "index.d.cts"])
+  await writeFile(resolve(dist, name), types)
+await writeFile(
+  resolve(dist, "index.d.mts"),
+  `export * from "./index.cjs";
+import type { AvatarProps } from "./index.cjs";
+export default function AvatarComponent(props: AvatarProps): import("react").ReactElement;
 `
 )

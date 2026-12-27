@@ -34,7 +34,7 @@ The public entry exports AvatarStyle, Piece, Avatar, Option, OptionContext and a
 
 ## Image API
 
-[SVG example](https://avatar.keacore.com/api/svg?avatarStyle=Circle&topType=LongHairBob) · [PNG example](https://avatar.keacore.com/api/png?avatarStyle=Transparent&topType=LongHairBob)
+[SVG example](https://avatar.keacore.com/api/svg?avatarStyle=Circle&topType=LongHairBob) Â· [PNG example](https://avatar.keacore.com/api/png?avatarStyle=Transparent&topType=LongHairBob)
 
 ```html
 <img src="https://avatar.keacore.com/api/svg?avatarStyle=Circle&amp;topType=LongHairBob" width="264" height="280" alt="Avatar" />
@@ -48,7 +48,9 @@ Use Node.js 22 LTS or later and npm. Run `npm ci` followed by `npm run dev`. The
 
 Run `npm run lint`, `npm run typecheck` and `npm test`. Browser tests use installed Google Chrome and port 3198.
 
-Run `npm run package` then `npm pack ./packages/keaavatar` to build the React archive. For local API tests build the site first, start `npx wrangler@4.177.0 dev --local --port 8789`, then run `node tests/api.mjs`.
+Run `npm pack ./packages/keaavatar` to rebuild and pack the React library. Run `npm run test:package` before release to install a temporary archive in React 17, 18 and 19 fixtures and check TypeScript, alias imports, SSR and hydration in Chrome. This requires npm registry access or cached fixture dependencies. Neither command publishes a release.
+
+For local API tests build the site first, start `npx wrangler@4.177.0 dev --local --port 8789`, then run `node tests/api.mjs`.
 
 ## Credits and licenses
 

@@ -27,3 +27,17 @@ Added the package link and a separate React install command. Verified both clipb
 ## Dependency notices
 
 Generated THIRD_PARTY_NOTICES.md from both lockfiles and official license sources. Checked the static route, 636 package versions, notice anchors, renderer comparisons, lint, types and browser tests. No Actions workflows or queued jobs before the push.
+
+## npm package notices
+
+Added package-specific notices to the npm file list and README. Built the library and verified the notices, both licenses and README byte for byte in a temporary npm archive. No version change or publication.
+
+## React 1.0.1 local candidate
+
+Updated packages/keaavatar (entry, selector, manifest and README), renderer/package-build.js, root scripts, tests/compatibility.mjs, tests/package.mjs and project notes. Fixed module declarations, hydration, SVG references, accessibility props and invalid selection fallbacks. Identical React 17 SSR siblings need distinct idPrefix values before mount.
+
+Lint, types, production build, six browser tests, 163 renderer cases and 387 pixel comparisons passed. Verified archive contents, alias imports, NodeNext, bundler resolution and Chrome hydration in isolated React 17.0.2, 18.3.1 and 19.3.1 installations. The final archive matched the tested SHA-512 digest. No publication or deployment.
+
+## 1.0.1 release preparation
+
+Verified all 12 archive files against the tested package. No GitHub Actions workflows or queued jobs were present before the release push. Used the same archive for npm staging and GitHub.

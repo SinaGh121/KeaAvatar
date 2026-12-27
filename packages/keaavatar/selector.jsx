@@ -1,4 +1,5 @@
 import * as React from "react"
+import { options } from "../../lib/options.json"
 
 export const Settings = React.createContext({})
 export const Prefix = React.createContext("")
@@ -27,5 +28,13 @@ export default function Selector({ option, defaultOption, children }) {
     }
   }, [store, key, values, fallback])
   const value = data[key] || store?.getValue(key) || fallback
-  return choices.find((child) => child.type.optionValue === value) ?? null
+  const find = (name) =>
+    choices.find((child) => child.type.optionValue === name)
+  // Some catalog colors (e.g. SilverGray facial hair) use the underlying
+  // artwork without a color overlay in Avataaars 2.0.0.
+  return (
+    find(value) ??
+    (options[key]?.includes(value) ? null : find(fallback)) ??
+    null
+  )
 }

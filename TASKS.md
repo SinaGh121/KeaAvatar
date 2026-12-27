@@ -6,3 +6,4 @@
 - [x] Publish the public MIT repository and static site with web app icons.
 - [x] Deliver React and HTML snippets, the image API and a downloadable React archive.
 - [x] Publish keaavatar 1.0.0 to npm and verify the legacy alias.
+- [x] Prepare a local 1.0.1 archive and test compatibility with React 17, 18 and 19.

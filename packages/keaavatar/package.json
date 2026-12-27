@@ -1,6 +1,9 @@
 {
   "name": "keaavatar",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "scripts": {
+    "prepack": "cd ../../renderer && node package-build.js"
+  },
   "description": "Avataaars-compatible SVG avatars and individual pieces for React",
   "license": "MIT",
   "homepage": "https://avatar.keacore.com",
@@ -14,15 +17,28 @@
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "default": "./dist/index.mjs"
     }
   },
   "files": [
-    "dist",
+    "dist/index.mjs",
+    "dist/index.cjs",
+    "dist/index.d.ts",
+    "dist/index.d.mts",
+    "dist/index.d.cts",
+    "dist/Option.d.ts",
+    "dist/OptionContext.d.ts",
     "LICENSE",
-    "AVATAAARS-LICENSE.txt"
+    "AVATAAARS-LICENSE.txt",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "peerDependencies": {
     "react": "^17.0.0 || ^18.0.0 || ^19.0.0"
