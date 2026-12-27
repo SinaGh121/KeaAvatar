@@ -37,3 +37,9 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/renderer/node_modules/
+/lib/render.js
+/test-results/
+/playwright-report/
+/.wrangler/

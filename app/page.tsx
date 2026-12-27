@@ -1,19 +1,66 @@
+"use client"
+
+import dynamic from "next/dynamic"
+import Image from "next/image"
+import { Moon, Sun } from "lucide-react"
+import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 
-export default function Page() {
+const Editor = dynamic(() => import("@/components/editor"), { ssr: false })
+
+export default function Home() {
+  const { resolvedTheme, setTheme } = useTheme()
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+    <>
+      <header className="border-b">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-8">
+          <h1 className="flex items-center gap-2 font-[Sora] text-xl font-semibold">
+            <Image
+              unoptimized
+              src="/icon-192.png"
+              width={32}
+              height={32}
+              alt=""
+            />
+            KeaAvatar
+          </h1>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Toggle theme"
+            onClick={() =>
+              setTheme(resolvedTheme === "dark" ? "light" : "dark")
+            }
+          >
+            <Moon className="dark:hidden" />
+            <Sun className="hidden dark:block" />
+          </Button>
         </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+        <Editor />
+      </main>
+      <footer className="mx-auto max-w-6xl px-4 pb-8 text-center text-sm text-muted-foreground sm:px-8">
+        <a className="underline" href="https://github.com/SinaGh121/KeaAvatar">
+          GitHub
+        </a>{" "}
+        · Artwork by{" "}
+        <a className="underline" href="https://avataaars.com/">
+          Pablo Stanley
+        </a>{" "}
+        · Original{" "}
+        <a className="underline" href="https://getavataaars.com/">
+          generator
+        </a>{" "}
+        by Fang-Pen Lin · MIT licenses for the{" "}
+        <a className="underline" href="/licenses/avataaars.txt">
+          library
+        </a>{" "}
+        and{" "}
+        <a className="underline" href="/licenses/avataaars-generator.txt">
+          generator
+        </a>
+      </footer>
+    </>
   )
 }

@@ -1,0 +1,64 @@
+import { test, expect } from "@playwright/test"
+import { readFile } from "node:fs/promises"
+
+test("edit, restore, share and export", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/?topType=LongHairBob&skinColor=invalid")
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true })
+  await expect(button("Long Hair Bob")).toHaveAttribute("aria-pressed", "true")
+  await button("Turban").click()
+  await button("Red").click()
+  await button("Undo").click()
+  await expect(page).toHaveURL(/hatColor=Blue03/)
+  await button("Redo").click()
+  await page.getByRole("tab", { name: "Face" }).click()
+  await button("Wink").click()
+  await page.getByRole("tab", { name: "Outfit" }).click()
+  await button("Graphic Shirt").click()
+  await button("Pizza").click()
+  await button("Transparent").click()
+  await button("Copy link").click()
+  await expect(
+    page.getByRole("status").filter({ hasText: "Link copied" })
+  ).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    page.url()
+  )
+  await page.reload()
+  await expect(button("Turban")).toHaveAttribute("aria-pressed", "true")
+  for (const format of ["PNG", "SVG"]) {
+    const event = page.waitForEvent("download")
+    await button("Download " + format).click()
+    const file = await readFile(await (await event).path())
+    if (format === "SVG") {
+      expect(file.toString()).toContain('viewBox="0 0 264 280"')
+      expect(file.toString()).toContain("2017 Pablo Stanley, Fang-Pen Lin")
+      expect(file.toString()).not.toContain('id="Circle"')
+    } else {
+      expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([
+        1056, 1120,
+      ])
+    }
+  }
+  await button("Randomize").click()
+  await button("Reset avatar").click()
+  await expect(page).toHaveURL(/topType=ShortHairShortWaved/)
+})
+
+test("mobile layout and theme persistence", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" })
+  await page.goto("/")
+  await page.getByRole("button", { name: "Toggle theme" }).click()
+  await page.reload()
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  for (const width of [320, 375, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    for (const name of ["Hair", "Face", "Extras", "Outfit"]) {
+      await page.getByRole("tab", { name }).click()
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth)
+      ).toBeLessThanOrEqual(width)
+    }
+  }
+})

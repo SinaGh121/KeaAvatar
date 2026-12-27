@@ -1,28 +1,27 @@
-import { Geist, Geist_Mono } from "next/font/google"
-
-import "./globals.css"
+import { GeistSans } from "geist/font/sans"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import "@fontsource/sora/latin-600.css"
+import "./globals.css"
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+export const metadata = {
+  metadataBase: new URL("https://avatar.keacore.com"),
+  alternates: { canonical: "/" },
+  icons: {
+    apple: "/apple-touch-icon.png",
+    icon: [{ url: "/favicon-32.png", sizes: "32x32", type: "image/png" }],
+  },
+  title: "KeaAvatar | Avatar editor",
+  description: "Create and download your own Avataaars portrait.",
+}
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode
-}>) {
+}) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
-    >
-      <body>
+    <html lang="en" suppressHydrationWarning className={GeistSans.variable}>
+      <body className="antialiased">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
