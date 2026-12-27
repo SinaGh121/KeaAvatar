@@ -1,30 +1,49 @@
 "use client"
 
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { useState, useSyncExternalStore, type ReactNode } from "react"
 import Image from "next/image"
 import { Moon, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { ScrollableDialog } from "./scrollable-dialog"
 import {
   Dialog,
   DialogTrigger,
-  DialogHeader,
   DialogFooter,
-  DialogContent,
-  DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
 
+import { readAvatar } from "@/lib/config"
+import { encodeAvatar, decodeAvatar } from "@/lib/catalog"
+
+const subscribe = () => () => {}
+function editorHref() {
+  const code = new URLSearchParams(location.search).get("avatar")
+  const avatar = code && decodeAvatar(code)
+  return avatar ? "/?code=" + encodeAvatar(avatar) : "/"
+}
+
 const repository = "https://github.com/SinaGh121/KeaAvatar"
 
-function Brand({ core = false }: { core?: boolean }) {
+export function EditorLink() {
+  const href = useSyncExternalStore(subscribe, editorHref, () => "/")
+  return <Link href={href}>editor</Link>
+}
+
+function Brand({
+  core = false,
+  href = "/",
+}: {
+  core?: boolean
+  href?: string
+}) {
   const mark = core ? "core" : "mark"
   const size = core ? 24 : 28
   return (
     <a
       className="flex items-center gap-2 font-[Sora] font-semibold"
-      href={core ? "https://keacore.com" : "/"}
+      href={core ? "https://keacore.com" : href}
     >
       <Image
         unoptimized
@@ -48,33 +67,41 @@ function Brand({ core = false }: { core?: boolean }) {
 }
 
 function UsageGuide() {
+  const [href, setHref] = useState("/docs")
   return (
-    <Dialog>
+    <Dialog
+      onOpenChange={(open) => {
+        if (open) {
+          const avatar = readAvatar(location.search)
+          setHref(
+            avatar && location.search
+              ? "/docs?avatar=" + encodeAvatar(avatar)
+              : "/docs"
+          )
+        }
+      }}
+    >
       <DialogTrigger render={<Button variant="link" size="sm" />}>
         How to use
       </DialogTrigger>
-      <DialogContent className="max-h-[90svh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>How to use KeaAvatar</DialogTitle>
-          <DialogDescription>
-            Choose a hairstyle, expression, accessories and outfit, or start
-            with Randomize.
-          </DialogDescription>
-        </DialogHeader>
+      <ScrollableDialog title="How to use KeaAvatar">
+        <DialogDescription>
+          Choose a hairstyle, expression, accessories and outfit, or start with
+          Randomize.
+        </DialogDescription>
         <dl className="grid gap-4 text-sm">
           <div>
             <dt className="font-medium">Make a profile picture</dt>
             <dd className="text-muted-foreground">
               Choose Circle or Transparent, then download a PNG for your profile
-              or an SVG for a design that scales.
+              (1056 x 1120) or an SVG for a design that scales.
             </dd>
           </div>
           <div>
             <dt className="font-medium">Share an editable avatar</dt>
             <dd className="text-muted-foreground">
-              Use Copy link to save your choices or let someone else open and
-              edit a copy. Choose Avatar code for a shorter link or to reopen a
-              saved code.
+              Choose Share to copy a short link, full link or avatar code. Paste
+              any of them into Open another avatar to resume editing.
             </dd>
           </div>
           <div>
@@ -85,13 +112,29 @@ function UsageGuide() {
             </dd>
           </div>
         </dl>
-        <DialogFooter>
-          <a href="/docs" className={buttonVariants()}>
+        <DialogFooter className="m-0 rounded-none bg-transparent p-0 pt-4">
+          <a href={href} className={buttonVariants()}>
             View documentation
           </a>
         </DialogFooter>
-      </DialogContent>
+      </ScrollableDialog>
     </Dialog>
+  )
+}
+
+function DeveloperLinks({ className }: { className: string }) {
+  return (
+    <div className={"items-center gap-3 text-sm font-medium " + className}>
+      <a href={repository} className="hover:underline">
+        GitHub
+      </a>
+      <a
+        href="https://www.npmjs.com/package/keaavatar"
+        className="hover:underline"
+      >
+        npm
+      </a>
+    </div>
   )
 }
 
@@ -102,21 +145,22 @@ export function SiteShell({
   children: ReactNode
   docs?: boolean
 }) {
+  const back = useSyncExternalStore(subscribe, editorHref, () => "/")
   const { resolvedTheme, setTheme } = useTheme()
   return (
     <div className="flex min-h-svh flex-col">
       <header className="border-b">
-        <nav className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3 sm:px-6">
+        <nav className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-y-2 px-3 py-3 sm:px-6">
           {docs ? (
-            <Brand />
+            <Brand href={back} />
           ) : (
             <h1>
               <Brand />
             </h1>
           )}
           {!docs && (
-            <div className="order-last flex w-full items-center justify-between gap-2 text-sm lg:order-none lg:w-auto">
-              <p className="text-muted-foreground">
+            <div className="flex items-center gap-2 text-sm max-lg:ml-auto">
+              <p className="hidden text-muted-foreground lg:block">
                 Create free avatars for profiles, websites and apps.
               </p>
               <UsageGuide />
@@ -124,26 +168,14 @@ export function SiteShell({
           )}
           <div className="flex items-center gap-2">
             {docs && (
-              <Link href="/" className={buttonVariants({ variant: "outline" })}>
+              <Link
+                href={back}
+                className={buttonVariants({ variant: "outline" })}
+              >
                 Editor
               </Link>
             )}
-            <a
-              href={repository}
-              className={
-                docs
-                  ? "hidden text-sm font-medium hover:underline sm:inline"
-                  : "text-sm font-medium hover:underline"
-              }
-            >
-              GitHub
-            </a>
-            <a
-              href="https://www.npmjs.com/package/keaavatar"
-              className="text-sm font-medium hover:underline"
-            >
-              npm
-            </a>
+            <DeveloperLinks className="hidden lg:flex" />
             <Button
               variant="ghost"
               size="icon"
@@ -162,17 +194,15 @@ export function SiteShell({
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-sm">
           <Brand core />
+          <DeveloperLinks className="flex lg:hidden" />
           <Dialog>
             <DialogTrigger render={<Button variant="link" />}>
               Credits & licenses
             </DialogTrigger>
-            <DialogContent className="max-h-[90svh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Credits & licenses</DialogTitle>
-                <DialogDescription>
-                  KeaAvatar is an independent editor based on Avataaars.
-                </DialogDescription>
-              </DialogHeader>
+            <ScrollableDialog title="Credits & licenses">
+              <DialogDescription>
+                KeaAvatar is an independent editor based on Avataaars.
+              </DialogDescription>
               <div className="flex flex-col gap-3 text-sm [&_a]:underline">
                 <p>
                   Original Avataaars artwork by{" "}
@@ -201,7 +231,7 @@ export function SiteShell({
                   Third-party notices (Markdown)
                 </a>
               </div>
-            </DialogContent>
+            </ScrollableDialog>
           </Dialog>
         </div>
       </footer>

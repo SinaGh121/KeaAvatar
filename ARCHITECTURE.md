@@ -1,6 +1,6 @@
 # Architecture
 
-Next.js App Router statically exports a page shell. The browser loads components/editor.tsx and reads validated URL options via lib/avatar.ts. The URL holds the current state and the tab keeps edit history in memory.
+Next.js App Router statically exports a page shell. The browser loads components/editor.tsx and reads validated URL options via lib/avatar.ts. The URL holds the current state and the tab keeps edit history in memory. The guide passes the current avatar to /docs?avatar=<code> for return links. Direct visits to /docs and explicit example links stay independent. The Share dialog validates pasted editor and image URLs locally before applying changes through the same history path.
 
 The catalog in lib/options.json comes from Avataaars revision 93aa902c729b1a9eaf2b5917c6d1ebe9de32af75. The renderer builds the package from pinned avataaars 2.0.0, then bundles its ESM component with isolated React 17 and React DOM into lib/render.js for both the website and Worker. The app uses React 19. Only configuration and SVG strings cross this boundary.
 

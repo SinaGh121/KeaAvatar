@@ -6,7 +6,7 @@ Independent browser-based editor for Avataaars. Customize a portrait, share a li
 
 Open `/docs` on a running site for interactive examples. Use **How to use** in the editor to find them.
 
-Use **Avatar code** to copy or reopen all 14 choices. **Copy link** still expands the entire portrait. Example routes for the same classic portrait are `/?code=K14RWVZ563E53`, `/api/svg?code=K14RWVZ563E53` and `/api/png?code=K14RWVZ563E53`. The two image endpoints require the Worker. For local testing, serve the export with Wrangler.
+Use **Share** to copy a short link, avatar code or image URL, or reopen a code or link. **Full link** includes all 14 settings. Example routes for the same classic portrait are `/?code=K14RWVZ563E53`, `/api/svg?code=K14RWVZ563E53` and `/api/png?code=K14RWVZ563E53`. The two image endpoints require the Worker. For local testing, serve the export with Wrangler.
 
 ## Migrate from Avataaars
 

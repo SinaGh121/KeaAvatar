@@ -18,9 +18,10 @@ test("edit, restore, share and export", async ({ page, context }) => {
   await button("Graphic Shirt").click()
   await button("Pizza").click()
   await button("Transparent").click()
-  await button("Copy link").click()
+  await button("Share").click()
+  await button("Copy full link").click()
   await expect(
-    page.getByRole("status").filter({ hasText: "Link copied" })
+    page.getByRole("status").filter({ hasText: "Full link copied" })
   ).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     page.url()
@@ -225,4 +226,83 @@ test("usage guide keeps the editor state and focus", async ({ page }) => {
     .getAttribute("src")
   expect(decodeURIComponent(src!)).not.toContain("#283746")
   await expect(page).toHaveURL(/accessoriesType=Aviator/)
+})
+
+test("mobile filters, sticky portrait and tab navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/?code=K3F3MYNNKARAB")
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true })
+  await button("Short").click()
+  await expect(button("Long Hair Swept Back")).toHaveCount(0)
+  await button("Long").click()
+  await expect(button("Long Hair Swept Back")).toBeVisible()
+  await button("Headwear").click()
+  await expect(button("Turban")).toBeVisible()
+  await button("All").click()
+  await page.getByRole("tab", { name: "Face" }).click()
+  await button("Closed Smile").click()
+  await expect(page.getByAltText("Current avatar")).toBeInViewport({
+    ratio: 0.99,
+  })
+  expect(await page.getByAltText("Current avatar").getAttribute("src")).toEqual(
+    await page.getByAltText("Your avatar").getAttribute("src")
+  )
+  await page.getByRole("tab", { name: "Extras" }).click()
+  await expect(
+    page.getByRole("group", { name: "Glasses", exact: true })
+  ).toBeInViewport()
+  await button("Preview").click()
+  await expect(page.getByAltText("Your avatar")).toBeInViewport()
+})
+
+test("short landscape dialogs keep close and clipboard feedback accessible", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.setViewportSize({ width: 568, height: 320 })
+  await page.goto("/")
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true })
+  for (const name of [
+    "How to use",
+    "Share",
+    "Get code",
+    "Credits & licenses",
+  ]) {
+    await button(name).click()
+    const dialog = page.getByRole("dialog")
+    if (name === "Get code")
+      await dialog.getByRole("tab", { name: "React" }).click()
+    if (name === "Share" || name === "Get code") {
+      const copy = button(name === "Share" ? "Copy png link" : "Copy React")
+      await copy.click()
+      await expect(copy).toContainText("Copied")
+      await expect(copy).toBeInViewport()
+    }
+    await dialog
+      .locator(".overflow-y-auto")
+      .evaluate((el) => (el.scrollTop = el.scrollHeight))
+    await expect(button("Close")).toBeInViewport({ ratio: 0.99 })
+    await page.keyboard.press("Escape")
+    await expect(button(name)).toBeFocused()
+  }
+})
+
+test("invalid links and denied clipboard access show feedback inside short dialogs", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 568, height: 320 })
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined })
+  )
+  await page.goto("/")
+  await page.getByRole("button", { name: "Share", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByRole("button", { name: "Copy png link" }).click()
+  await expect(dialog.getByRole("status")).toBeInViewport({ ratio: 0.99 })
+  await dialog.getByLabel("Open another avatar").fill("broken")
+  await dialog.getByRole("button", { name: "Open", exact: true }).click()
+  await expect(dialog.getByRole("alert")).toBeInViewport({ ratio: 0.99 })
 })

@@ -2,11 +2,11 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { AvatarCodeDialog } from "./avatar-code-dialog"
 import { Embed } from "./embed"
 import { renderAvatar } from "@/lib/render"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   Circle,
   Download,
-  Link2,
+  ArrowUp,
   Redo2,
   RotateCcw,
   Shuffle,
@@ -107,16 +107,21 @@ function Customizer({ start }: { start: Avatar | null }) {
   function change(part: Part, value: string) {
     if (value && value !== avatar[part]) update({ ...avatar, [part]: value })
   }
-  async function share() {
-    try {
-      await navigator.clipboard.writeText(
-        location.origin + location.pathname + "?" + new URLSearchParams(avatar)
-      )
-      setMessage("Link copied")
-    } catch {
-      setMessage("Clipboard unavailable. Copy the address from your browser.")
-    }
-  }
+  const preview = useRef<HTMLDivElement>(null)
+  const library = useRef<HTMLDivElement>(null)
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setCompact(
+          entry.boundingClientRect.top < 0 && entry.intersectionRatio < 0.65
+        )
+      },
+      { threshold: 0.65 }
+    )
+    observer.observe(preview.current!)
+    return () => observer.disconnect()
+  }, [])
 
   function picker(part: Part, title: string) {
     return <Picker part={part} title={title} avatar={avatar} change={change} />
@@ -126,11 +131,21 @@ function Customizer({ start }: { start: Avatar | null }) {
     /^(Short|Long)Hair/.test(avatar.topType) &&
     !["LongHairFrida", "LongHairShavedSides"].includes(avatar.topType)
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[2fr_3fr]">
-      <Card className="lg:sticky lg:top-6">
+    <div className="grid items-start gap-4 lg:grid-cols-[2fr_3fr] lg:gap-6">
+      <Card className="min-w-0 lg:sticky lg:top-6">
         <CardHeader>
-          <CardTitle>Preview</CardTitle>
+          <CardTitle className="self-center">Preview</CardTitle>
           <CardAction className="flex gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label="Randomize"
+              title="Randomize"
+              onClick={() => update(randomAvatar(avatar.avatarStyle))}
+            >
+              <Shuffle data-icon="inline-start" />
+              <span className="hidden min-[380px]:inline">Randomize</span>
+            </Button>
             <Button
               size="icon-sm"
               variant="ghost"
@@ -159,8 +174,13 @@ function Customizer({ start }: { start: Avatar | null }) {
             </Button>
           </CardAction>
         </CardHeader>
-        <CardContent className="flex flex-col items-center gap-5">
-          <div className="w-full max-w-48 lg:max-w-[clamp(11rem,calc((100dvh-29.5rem)*264/280),20rem)]">
+        <CardContent className="flex flex-col items-center gap-3 lg:gap-4">
+          <div
+            ref={preview}
+            tabIndex={-1}
+            aria-label="Avatar preview"
+            className="w-full max-w-36 sm:max-w-48 lg:max-w-[clamp(11rem,calc((100dvh-26rem)*264/280),20rem)]"
+          >
             <Portrait src={src} alt="Your avatar" />
           </div>
           <ToggleGroup
@@ -179,33 +199,30 @@ function Customizer({ start }: { start: Avatar | null }) {
               Transparent
             </ToggleGroupItem>
           </ToggleGroup>
-          <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2">
-            <Button
-              variant="outline"
-              onClick={() => update(randomAvatar(avatar.avatarStyle))}
-            >
-              <Shuffle data-icon="inline-start" />
-              Randomize
-            </Button>
-            <Button variant="outline" onClick={share}>
-              <Link2 data-icon="inline-start" />
-              Copy link
-            </Button>
+          <div className="grid w-full grid-cols-[1fr_auto] gap-2">
             {(["png", "svg"] as const).map((format) => (
               <Button
                 key={format}
+                variant={format === "png" ? "default" : "outline"}
+                aria-label={"Download " + format.toUpperCase()}
+                title={format === "png" ? "PNG (1056 x 1120)" : "Scalable SVG"}
                 onClick={() =>
                   download(src, format).catch(() =>
                     setMessage("Download failed. Please try again.")
                   )
                 }
               >
-                <Download data-icon="inline-start" />
-                Download {format.toUpperCase()}
+                {format === "png" && (
+                  <>
+                    <Download data-icon="inline-start" />
+                    Download{" "}
+                  </>
+                )}
+                {format.toUpperCase()}
               </Button>
             ))}
           </div>
-          <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2">
+          <div className="grid w-full grid-cols-2 gap-2">
             <AvatarCodeDialog avatar={avatar} apply={update} />
             <Embed avatar={avatar} />
           </div>
@@ -214,24 +231,57 @@ function Customizer({ start }: { start: Avatar | null }) {
           </span>
         </CardContent>
       </Card>
-      <Card className="min-w-0 lg:self-stretch lg:[contain:size]">
+      <Card className="min-w-0 max-lg:overflow-visible lg:self-stretch lg:[contain:size]">
         <CardContent className="flex min-h-0 flex-1 flex-col">
-          <Tabs defaultValue="hair" className="min-h-0 flex-1">
-            <TabsList className="w-full">
-              {(
-                [
-                  ["hair", "Hair", Scissors],
-                  ["face", "Face", Smile],
-                  ["extras", "Extras", Glasses],
-                  ["outfit", "Outfit", Shirt],
-                ] as const
-              ).map(([id, name, Icon]) => (
-                <TabsTrigger key={id} value={id}>
-                  <Icon className="hidden sm:block" />
-                  {name}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+          <Tabs
+            ref={library}
+            defaultValue="hair"
+            className="min-h-0 flex-1"
+            onValueChange={() => {
+              const node = library.current
+              if (
+                node &&
+                node.getBoundingClientRect().top < 0 &&
+                !window.matchMedia("(min-width: 64rem)").matches
+              )
+                node.scrollIntoView({ block: "start" })
+            }}
+          >
+            <div className="sticky top-0 z-10 -mx-2 flex flex-col items-center gap-2 bg-card p-2 min-[500px]:flex-row lg:static lg:mx-0 lg:p-0">
+              {compact && (
+                <div className="flex w-full items-center justify-between min-[500px]:w-auto min-[500px]:gap-2 lg:hidden">
+                  <div className="w-20 [@media(max-height:450px)]:w-14">
+                    <Portrait src={src} alt="Current avatar" />
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      window.scrollTo({ top: 0 })
+                      preview.current?.focus({ preventScroll: true })
+                    }}
+                  >
+                    <ArrowUp data-icon="inline-start" />
+                    Preview
+                  </Button>
+                </div>
+              )}
+              <TabsList aria-label="Avatar features" className="w-full">
+                {(
+                  [
+                    ["hair", "Hair", Scissors],
+                    ["face", "Face", Smile],
+                    ["extras", "Extras", Glasses],
+                    ["outfit", "Outfit", Shirt],
+                  ] as const
+                ).map(([id, name, Icon]) => (
+                  <TabsTrigger key={id} value={id}>
+                    <Icon className="hidden sm:block" />
+                    {name}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
             <LibraryTab
               value="hair"
               palette={
@@ -299,13 +349,20 @@ function LibraryTab({
       className="flex min-h-0 flex-col gap-4 pt-4 data-ending-style:hidden"
     >
       {palette}
-      <ScrollArea className="-mx-2 min-h-0 lg:flex-1">
+      <ScrollArea className="-mx-2 min-h-0 lg:flex-1 lg:[&_[data-slot=scroll-area-viewport]]:scroll-py-2">
         <div className="px-2 py-2 lg:pr-4">
           <FieldGroup>{children}</FieldGroup>
         </div>
       </ScrollArea>
     </TabsContent>
   )
+}
+
+const hairGroups = ["All", "Short", "Long", "Headwear"] as const
+function hairGroup(value: string) {
+  if (value.startsWith("ShortHair") || value === "NoHair") return "Short"
+  if (value.startsWith("LongHair")) return "Long"
+  return "Headwear"
 }
 
 function Picker({
@@ -319,6 +376,12 @@ function Picker({
   avatar: Avatar
   change: (key: Part, value: string) => void
 }) {
+  const [filter, setFilter] = useState("All")
+  const face = ["eyeType", "mouthType", "eyebrowType"].includes(part)
+  const values =
+    part === "topType" && filter !== "All"
+      ? options.topType.filter((value) => hairGroup(value) === filter)
+      : options[part]
   const palette: Record<string, string> | undefined =
     colors[part as keyof typeof colors]
   return (
@@ -329,6 +392,28 @@ function Picker({
           {label(avatar[part])}
         </span>
       </FieldLegend>
+      {part === "topType" && (
+        <ToggleGroup
+          aria-label="Filter hair and headwear"
+          size="sm"
+          variant="outline"
+          spacing={0}
+          value={[filter]}
+          onValueChange={([next]) => {
+            if (next) setFilter(next)
+          }}
+        >
+          {hairGroups.map((group) => (
+            <ToggleGroupItem
+              key={group}
+              value={group}
+              className="scroll-mt-40 max-[360px]:px-2 lg:scroll-mt-2"
+            >
+              {group}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      )}
       <div
         className={cn(
           palette
@@ -338,14 +423,18 @@ function Picker({
         role="group"
         aria-label={title}
       >
-        {options[part].map((value) => {
+        {values.map((value) => {
           const checked = avatar[part] === value
           const preview = {
             ...avatar,
             avatarStyle: "Transparent",
             [part]: value,
           }
-          if (part === "eyeType") preview.accessoriesType = "Blank"
+          if (face) {
+            preview.accessoriesType = "Blank"
+            preview.topType = "NoHair"
+            preview.facialHairType = "Blank"
+          }
           return (
             <button
               key={value}
@@ -356,13 +445,31 @@ function Picker({
               onClick={() => change(part, value)}
               style={palette ? { backgroundColor: palette[value] } : undefined}
               className={cn(
-                "cursor-pointer border transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-4",
+                "cursor-pointer scroll-mt-40 border transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-4 lg:scroll-mt-2 lg:scroll-mb-2",
                 palette ? "size-8 rounded-full" : "rounded-lg bg-muted/50 p-1",
                 checked &&
                   "ring-2 ring-foreground ring-offset-2 ring-offset-background"
               )}
             >
-              {!palette && <Portrait src={source(preview)} />}
+              {!palette &&
+                (face ? (
+                  <div className="overflow-hidden rounded-md">
+                    <div
+                      className={cn(
+                        "scale-[2.4]",
+                        part === "mouthType"
+                          ? "-translate-y-[10%]"
+                          : part === "eyebrowType"
+                            ? "translate-y-[25%]"
+                            : "translate-y-[12%]"
+                      )}
+                    >
+                      <Portrait src={source(preview)} />
+                    </div>
+                  </div>
+                ) : (
+                  <Portrait src={source(preview)} />
+                ))}
             </button>
           )
         })}

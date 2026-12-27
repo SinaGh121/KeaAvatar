@@ -63,7 +63,7 @@ test("avatar codes round trip with undo, overrides and copy", async ({
   const image = page.getByAltText("Your avatar")
   await expect(image).toBeVisible()
   const original = await image.getAttribute("src")
-  await button("Avatar code").click()
+  await button("Share").click()
   const dialog = page.getByRole("dialog")
   await expect(
     dialog.getByRole("textbox", { name: "Avatar code", exact: true })
@@ -80,7 +80,7 @@ test("avatar codes round trip with undo, overrides and copy", async ({
   await expect(page).toHaveURL(/topType=LongHairSweptBack/)
   await button("Undo").click()
   await expect(image).toHaveAttribute("src", original!)
-  await button("Avatar code").click()
+  await button("Share").click()
   await field.fill(url + "&mouthType=HalfSmile")
   await button("Open").click()
   await expect(page).toHaveURL(/mouthType=HalfSmile/)
@@ -90,7 +90,7 @@ test("avatar codes round trip with undo, overrides and copy", async ({
   await page.getByRole("tab", { name: "Extras" }).click()
   await expect(button("Stubble Light")).toHaveAttribute("aria-pressed", "true")
   await button("Stubble Heavy").click()
-  await button("Avatar code").click()
+  await button("Share").click()
   await expect(
     dialog.getByRole("textbox", { name: "Avatar code", exact: true })
   ).toHaveValue("K2D35BZX6YV0Y")
@@ -103,4 +103,64 @@ test("avatar codes round trip with undo, overrides and copy", async ({
   await expect(
     page.getByRole("status").filter({ hasText: "Invalid avatar code" })
   ).toBeVisible()
+})
+
+test("documentation returns to the edited portrait without replacing example links", async ({
+  page,
+}) => {
+  await page.goto("/?code=K3F3MYNNKARAB")
+  await page.getByRole("button", { name: "Transparent", exact: true }).click()
+  const portrait = page.getByAltText("Your avatar")
+  const before = await portrait.getAttribute("src")
+  await page.getByRole("button", { name: "How to use" }).click()
+  await page.getByRole("link", { name: "View documentation" }).click()
+  await expect(page).toHaveURL(/docs\?avatar=K/)
+  await expect(
+    page.getByRole("link", { name: "Editor", exact: true }).first()
+  ).toHaveAttribute("href", /^\/\?code=K/)
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Editor", exact: true })
+    .click()
+  await expect(portrait).toHaveAttribute("src", before!)
+})
+
+test("all shared formats restore the same avatar and reject unrelated input", async ({
+  page,
+}) => {
+  await page.goto("/?code=K3F3MYNNKARAB")
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true })
+  const portrait = page.getByAltText("Your avatar")
+  await expect(portrait).toBeVisible()
+  const before = await portrait.getAttribute("src")
+  await button("Share").click()
+  const field = page.getByLabel("Open another avatar")
+  const values = await page
+    .getByRole("dialog")
+    .locator("input[readonly]")
+    .evaluateAll((inputs) => inputs.map((el) => (el as HTMLInputElement).value))
+  expect(values).toHaveLength(5)
+  for (const invalid of [
+    "https://example.org/?seed=Sam",
+    "/?foo=bar",
+    "/?topType=unknown",
+    "/?preset=missing",
+    "/?code=broken&seed=Sam",
+  ]) {
+    await field.fill(invalid)
+    await button("Open").click()
+    await expect(page.getByRole("alert")).toBeVisible()
+  }
+  await page.keyboard.press("Escape")
+  await expect(button("Undo")).toBeDisabled()
+  for (const value of values) {
+    await button("Reset avatar").click()
+    await button("Share").click()
+    await field.fill(value)
+    await button("Open").click()
+    await expect(portrait).toHaveAttribute("src", before!)
+    await button("Undo").click()
+    await expect(portrait).not.toHaveAttribute("src", before!)
+  }
 })

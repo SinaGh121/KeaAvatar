@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Grouped editable links, image links and codes under Share. Restored the current portrait when returning from the documentation.
+- Simplified downloads and mobile navigation, added a sticky mobile preview, hair filters and close-ups for facial choices.
+- Kept dialog titles and close controls visible during scrolling and moved clipboard feedback to the active control.
+
 - Added searchable third-party notices for both npm lockfiles and linked them from Credits & licenses.
 
 - Moved each palette above its choices. Desktop lists scroll independently while mobile keeps page scrolling.

@@ -1,12 +1,10 @@
 import { useState } from "react"
-import { Copy, Hash } from "lucide-react"
+import { Check, Copy, Share2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { ScrollableDialog, revealFeedback } from "./scrollable-dialog"
 import {
   Dialog,
-  DialogContent,
   DialogTrigger,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
 import { Field, FieldLabel, FieldError } from "@/components/ui/field"
@@ -17,7 +15,41 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { readAvatar } from "@/lib/config"
-import { decodeAvatar, encodeAvatar, type Avatar } from "@/lib/catalog"
+import {
+  decodeAvatar,
+  encodeAvatar,
+  options,
+  presets,
+  type Part,
+  type Avatar,
+} from "@/lib/catalog"
+
+function parseSharedAvatar(input: string) {
+  const value = input.trim()
+  if (!value.includes("?")) return decodeAvatar(value)
+  let url: URL
+  try {
+    url = new URL(value, location.origin)
+  } catch {
+    return null
+  }
+  if (
+    ![location.origin, "https://avatar.keacore.com"].includes(url.origin) ||
+    !["/", "/api/svg", "/api/png"].includes(url.pathname)
+  )
+    return null
+  const params = url.searchParams
+  const preset = params.get("preset")
+  if (preset !== null && !Object.prototype.hasOwnProperty.call(presets, preset))
+    return null
+  let recognized = params.has("code") || preset !== null || params.has("seed")
+  for (const key of Object.keys(options) as Part[]) {
+    if (!params.has(key)) continue
+    if (!options[key].includes(params.get(key)!)) return null
+    recognized = true
+  }
+  return recognized ? readAvatar(url.search) : null
+}
 
 export function AvatarCodeDialog({
   avatar,
@@ -28,33 +60,30 @@ export function AvatarCodeDialog({
 }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState("")
-  const [status, setStatus] = useState("")
+  const [status, setStatus] = useState<{
+    label: string
+    success: boolean
+  } | null>(null)
   const [error, setError] = useState(false)
   const code = encodeAvatar(avatar)
   const query = "?code=" + code
   const items = [
-    ["Avatar code", code],
     ["Short link", location.origin + "/" + query],
+    ["Avatar code", code],
+    ["Full link", location.origin + "/?" + new URLSearchParams(avatar)],
     ["SVG link", location.origin + "/api/svg" + query],
     ["PNG link", location.origin + "/api/png" + query],
   ]
   async function copy(label: string, value: string) {
     try {
       await navigator.clipboard.writeText(value)
-      setStatus(label + " copied")
+      setStatus({ label, success: true })
     } catch {
-      setStatus("Select the text and copy it manually.")
+      setStatus({ label, success: false })
     }
   }
   function load() {
-    const value = draft.trim()
-    const query = value.includes("?")
-      ? value.slice(value.indexOf("?") + 1).split("#")[0]
-      : null
-    const decoded =
-      query === null
-        ? decodeAvatar(value)
-        : new URLSearchParams(query).has("code") && readAvatar(query)
+    const decoded = parseSharedAvatar(draft)
     if (!decoded) {
       setError(true)
       return
@@ -67,23 +96,20 @@ export function AvatarCodeDialog({
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
-        setStatus("")
+        setStatus(null)
         setError(false)
         setDraft("")
       }}
     >
       <DialogTrigger render={<Button variant="outline" />}>
-        <Hash data-icon="inline-start" />
-        Avatar code
+        <Share2 data-icon="inline-start" />
+        Share
       </DialogTrigger>
-      <DialogContent className="max-h-[90svh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Avatar code</DialogTitle>
-          <DialogDescription>
-            Save all 14 choices in one code. Anyone with the code can recreate
-            this avatar.
-          </DialogDescription>
-        </DialogHeader>
+      <ScrollableDialog title="Share or open an avatar">
+        <DialogDescription>
+          Send the short link to share an editable copy, or save the code for
+          later.
+        </DialogDescription>
         {items.map(([label, value], index) => (
           <Field key={label}>
             <FieldLabel htmlFor={"share-" + index}>{label}</FieldLabel>
@@ -100,16 +126,32 @@ export function AvatarCodeDialog({
                   aria-label={"Copy " + label.toLowerCase()}
                   onClick={() => copy(label, value)}
                 >
-                  <Copy />
-                  Copy
+                  {status?.label === label && status.success ? (
+                    <>
+                      <Check /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy /> Copy
+                    </>
+                  )}
                 </InputGroupButton>
               </InputGroupAddon>
             </InputGroup>
+            {status?.label === label && (
+              <span
+                ref={status.success ? undefined : revealFeedback}
+                role="status"
+                className={status.success ? "sr-only" : "text-sm"}
+              >
+                {status.success
+                  ? label + " copied"
+                  : "Select the text and copy it manually."}
+              </span>
+            )}
           </Field>
         ))}
-        <span role="status" className="text-sm empty:hidden">
-          {status}
-        </span>
+
         <form
           className="border-t pt-4"
           onSubmit={(event) => {
@@ -123,7 +165,7 @@ export function AvatarCodeDialog({
               <InputGroupInput
                 id="load-code"
                 value={draft}
-                placeholder="Paste a code or short link"
+                placeholder="Paste a code or link"
                 autoComplete="off"
                 spellCheck={false}
                 aria-invalid={error}
@@ -131,7 +173,7 @@ export function AvatarCodeDialog({
                 onChange={(event) => {
                   setDraft(event.target.value)
                   setError(false)
-                  setStatus("")
+                  setStatus(null)
                 }}
               />
               <InputGroupAddon align="inline-end">
@@ -145,13 +187,13 @@ export function AvatarCodeDialog({
               </InputGroupAddon>
             </InputGroup>
             {error && (
-              <FieldError id="code-error">
-                Check the code or paste a link containing a valid code.
+              <FieldError ref={revealFeedback} id="code-error">
+                Enter a valid avatar code or KeaAvatar link.
               </FieldError>
             )}
           </Field>
         </form>
-      </DialogContent>
+      </ScrollableDialog>
     </Dialog>
   )
 }

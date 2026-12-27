@@ -1,12 +1,10 @@
 import { useState } from "react"
-import { CodeXml, Copy } from "lucide-react"
+import { Check, CodeXml, Copy } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { ScrollableDialog, revealFeedback } from "./scrollable-dialog"
 import {
   Dialog,
   DialogTrigger,
-  DialogHeader,
-  DialogContent,
-  DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
@@ -23,7 +21,11 @@ import type { Avatar } from "@/lib/config"
 const installCommand = "npm install keaavatar"
 
 export function Embed({ avatar }: { avatar: Avatar }) {
-  const [status, setStatus] = useState("")
+  const [status, setStatus] = useState<{
+    value: string
+    message: string
+    success: boolean
+  } | null>(null)
   const base = "https://avatar.keacore.com/api/"
   const query = "?" + new URLSearchParams(avatar)
   const svg = base + "svg" + query
@@ -45,26 +47,32 @@ export function Embed({ avatar }: { avatar: Avatar }) {
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value)
-      setStatus(value === installCommand ? "Install command copied" : "Copied")
+      setStatus({
+        value,
+        success: true,
+        message: value === installCommand ? "Install command copied" : "Copied",
+      })
     } catch {
-      setStatus("Select the text and copy it manually.")
+      setStatus({
+        value,
+        success: false,
+        message: "Select the text and copy it manually.",
+      })
     }
   }
   return (
-    <Dialog onOpenChange={() => setStatus("")}>
-      <DialogTrigger render={<Button variant="outline" className="w-full" />}>
+    <Dialog onOpenChange={() => setStatus(null)}>
+      <DialogTrigger render={<Button variant="ghost" />}>
         <CodeXml data-icon="inline-start" />
         Get code
       </DialogTrigger>
-      <DialogContent className="max-h-[90svh] grid-cols-1 overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Use your avatar</DialogTitle>
-          <DialogDescription>
-            Copy a snippet or a direct image URL.
-          </DialogDescription>
-        </DialogHeader>
-        <Tabs defaultValue="HTML" onValueChange={() => setStatus("")}>
-          <TabsList className="w-full">
+      <ScrollableDialog title="Use your avatar" className="sm:max-w-lg">
+        <DialogDescription>
+          Copy a snippet or a direct image URL. PNG links serve 528 x 560
+          images.
+        </DialogDescription>
+        <Tabs defaultValue="HTML" onValueChange={() => setStatus(null)}>
+          <TabsList aria-label="Embed format" className="w-full">
             {Object.keys(examples).map((key) => (
               <TabsTrigger key={key} value={key}>
                 {key}
@@ -105,10 +113,22 @@ export function Embed({ avatar }: { avatar: Avatar }) {
                         title="Copy install command"
                         onClick={() => copy(installCommand)}
                       >
-                        <Copy />
+                        {status?.value === installCommand && status.success ? (
+                          <Check />
+                        ) : (
+                          <Copy />
+                        )}
                       </InputGroupButton>
                     </InputGroupAddon>
                   </InputGroup>
+                  {status?.value === installCommand && (
+                    <span
+                      ref={status.success ? undefined : revealFeedback}
+                      role="status"
+                    >
+                      {status.message}
+                    </span>
+                  )}
                 </Field>
               )}
               <Field>
@@ -123,17 +143,31 @@ export function Embed({ avatar }: { avatar: Avatar }) {
                   className="max-h-60 font-mono wrap-anywhere"
                 />
               </Field>
-              <Button onClick={() => copy(text)}>
-                <Copy data-icon="inline-start" />
-                Copy {key}
+              <Button aria-label={"Copy " + key} onClick={() => copy(text)}>
+                {status?.value === text && status.success ? (
+                  <>
+                    <Check data-icon="inline-start" /> Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy data-icon="inline-start" />
+                    Copy {key}
+                  </>
+                )}
               </Button>
+              {status?.value === text && (
+                <span
+                  ref={status.success ? undefined : revealFeedback}
+                  role="status"
+                  className={status.success ? "sr-only" : undefined}
+                >
+                  {status.message}
+                </span>
+              )}
             </TabsContent>
           ))}
         </Tabs>
-        <span role="status" className="empty:hidden">
-          {status}
-        </span>
-      </DialogContent>
+      </ScrollableDialog>
     </Dialog>
   )
 }

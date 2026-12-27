@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
-import Link from "next/link"
-import { SiteShell } from "@/components/site-shell"
+import { SiteShell, EditorLink } from "@/components/site-shell"
 import {
   CodeDemo,
   Contents,
@@ -71,10 +70,10 @@ export default function Docs() {
             </p>
             <Playground />
             <p>
-              For a single image, use the <Link href="/">editor</Link> to
-              download a PNG or SVG. For a website without React, skip
-              installation and use <a href="#html">HTML</a> or the{" "}
-              <a href="#image-api">image API</a>.
+              For a single image, use the <EditorLink /> to download a PNG or
+              SVG. For a website without React, skip installation and use{" "}
+              <a href="#html">HTML</a> or the <a href="#image-api">image API</a>
+              .
             </p>
           </section>
           <Section id="react">
@@ -167,10 +166,10 @@ export default function Profile() {
               required. Anyone with the code can read those choices.
             </p>
             <p>
-              In the editor, choose <strong>Avatar code</strong> to copy the
-              code, a short link or an image link. Paste a code under{" "}
-              <strong>Open another avatar</strong> to restore it. Copy link
-              still gives you the full URL.
+              In the editor, choose <strong>Share</strong> to copy the code, a
+              short link or an image link. Paste a code or link under{" "}
+              <strong>Open another avatar</strong> to restore it. Choose Full
+              link to copy all settings as URL parameters.
             </p>
             <CodeDemo />
             <p>

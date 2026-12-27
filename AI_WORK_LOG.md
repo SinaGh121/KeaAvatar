@@ -167,3 +167,7 @@ Updated packages/keaavatar/package.json, CHANGELOG.md, README.md and app/docs/pa
 ## Get code dialog overflow
 
 Constrained the grid track in components/embed.tsx and wrapped long snippets without changing copied text. Added regression coverage in tests/editor.spec.ts. Verified all four tabs in Chrome at 320 and 1440 CSS pixels in light and dark modes. No horizontal overflow. Escape returned focus to the trigger. All 12 browser tests, renderer comparisons, lint, type checks and production build passed.
+
+## Editor usability and mobile layout
+
+Updated the web editor and documentation locally. Share accepts validated avatar codes and editable or image links. The guide carries a compact return code without storing history. All four dialogs share a scrollable body. On narrow screens the editor shows a compact preview with the tabs as the large portrait leaves view. Hair filters and face close-ups only affect the picker. Added browser regressions for link restoration, documentation navigation, filters, previews, short dialogs and clipboard failures. No renderer, package or deployment changes.

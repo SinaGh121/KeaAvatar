@@ -19,6 +19,8 @@
 
 - [x] Add static documentation, interactive examples and a guide link.
 - [x] Add versioned avatar codes for the library, editor and image endpoints.
+- [x] Round-trip shared links, preserve the portrait across documentation visits and keep dialog controls accessible on short screens.
+- [x] Simplify editor actions, keep a compact preview during mobile editing, filter hair and headwear and enlarge facial choices.
 - [x] Add light and heavy stubble, preserve legacy codes and align the Polo neckline.
 - [x] Add thick natural brows and a neutral closed mouth with portable codes.
 
