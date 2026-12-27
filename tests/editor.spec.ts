@@ -77,7 +77,9 @@ test("long embed snippets keep all tabs and copy controls inside the dialog", as
       await expect(
         dialog.getByRole("button", { name: "Copy " + name, exact: true })
       ).toBeVisible()
-      for (const element of [dialog, dialog.locator("textarea:visible")]) {
+      const current = dialog.locator("#embed-" + name)
+      await expect(current).toBeVisible()
+      for (const element of [dialog, current]) {
         expect(
           await element.evaluate((el) => el.scrollWidth - el.clientWidth)
         ).toBeLessThanOrEqual(1)
