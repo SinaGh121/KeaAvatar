@@ -1,6 +1,6 @@
 {
   "name": "keaavatar",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "scripts": {
     "prepack": "cd ../../renderer && node package-build.js"
   },
@@ -39,7 +39,7 @@
       "default": "./dist/catalog.mjs"
     },
     "./lazy": {
-      "types": "./dist/index.d.mts",
+      "types": "./dist/lazy.d.mts",
       "import": "./dist/lazy.mjs"
     }
   },
@@ -61,6 +61,7 @@
     "dist/catalog.d.ts",
     "dist/components.mjs",
     "dist/lazy.mjs",
+    "dist/lazy.d.mts",
     "dist/art-*.mjs"
   ],
   "peerDependencies": {

@@ -171,3 +171,9 @@ Constrained the grid track in components/embed.tsx and wrapped long snippets wit
 ## Editor usability and mobile layout
 
 Updated the web editor and documentation locally. Share accepts validated avatar codes and editable or image links. The guide carries a compact return code without storing history. All four dialogs share a scrollable body. On narrow screens the editor shows a compact preview with the tabs as the large portrait leaves view. Hair filters and face close-ups only affect the picker. Added browser regressions for link restoration, documentation navigation, filters, previews, short dialogs and clipboard failures. No renderer, package or deployment changes.
+
+## 1.6.0 local candidate
+
+Prepared the React archive and static site locally. Compared the main entry using the minified esbuild consumer fixture with React external. Raw JS went from 355,208 to 296,419 bytes and gzip from 119,999 to 117,445 bytes. The lazy fixture measured 9,102 gzip bytes initially and 18,632 with the studio portrait. Chunk hashes can shift compressed sizes slightly. The npm archive includes both module formats and all artwork.
+
+Matched 576 preset and option combinations against the local 1.5.0 archive. In a local Chrome run with K3F3MYNNKARAB, the hair grid initially rendered 20 of 44 thumbnails at 390 by 844 and 28 at 1280 by 720. Added regression checks for offscreen choices and a hydration guard on the preset selector. The workflow is read-only and has not run on GitHub.

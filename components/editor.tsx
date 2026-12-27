@@ -2,7 +2,14 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { AvatarCodeDialog } from "./avatar-code-dialog"
 import { Embed } from "./embed"
 import { renderAvatar } from "@/lib/render"
-import { useEffect, useMemo, useRef, useState } from "react"
+import {
+  memo,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import {
   Circle,
   Download,
@@ -365,6 +372,26 @@ function hairGroup(value: string) {
   return "Headwear"
 }
 
+// Keep the full grid accessible and reserve thumbnail space before drawing.
+// Passing primitive choices lets React reuse a row when only its selection changes.
+const Thumbnail = memo(function Thumbnail(avatar: Avatar) {
+  const box = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "120px 0px" }
+    )
+    observer.observe(box.current!)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div ref={box} className="aspect-[264/280]">
+      {visible && <Portrait src={source(avatar)} />}
+    </div>
+  )
+})
+
 function Picker({
   part,
   title,
@@ -384,6 +411,8 @@ function Picker({
       : options[part]
   const palette: Record<string, string> | undefined =
     colors[part as keyof typeof colors]
+  // Commit the main portrait and selection first. Coalesce rapid color changes.
+  const previewAvatar = useDeferredValue(palette ? null : avatar) ?? avatar
   return (
     <FieldSet>
       <FieldLegend variant="label">
@@ -426,7 +455,7 @@ function Picker({
         {values.map((value) => {
           const checked = avatar[part] === value
           const preview = {
-            ...avatar,
+            ...previewAvatar,
             avatarStyle: "Transparent",
             [part]: value,
           }
@@ -464,11 +493,11 @@ function Picker({
                             : "translate-y-[12%]"
                       )}
                     >
-                      <Portrait src={source(preview)} />
+                      <Thumbnail {...preview} />
                     </div>
                   </div>
                 ) : (
-                  <Portrait src={source(preview)} />
+                  <Thumbnail {...preview} />
                 ))}
             </button>
           )

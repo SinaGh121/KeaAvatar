@@ -74,6 +74,43 @@ The selector loads individual top, accessory, facial hair, clothing, graphic, ey
 
 Use the synchronous `keaavatar` entry for static SVG output, React 17 server rendering, CommonJS, or galleries showing most models. Importing the synchronous component elsewhere in the same initial bundle can cancel the savings. The npm archive contains all models in either case.
 
+### Preload a portrait in 1.6.0
+
+The ESM-only `preloadAvatar(config?: AvatarConfig): Promise<void>` export from `keaavatar/lazy` starts the selected model imports in parallel. Use it when you know which profile is likely to open next. Keep the same configuration for rendering.
+
+```tsx
+import { Suspense, useState } from "react"
+import Avatar, { preloadAvatar } from "keaavatar/lazy"
+import { presets } from "keaavatar/catalog"
+
+const profile = presets["studio-v1"]
+
+function warmProfile() {
+  void preloadAvatar(profile).catch(console.error)
+}
+
+export function ProfileCard() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onFocus={warmProfile} onPointerEnter={warmProfile}
+        onClick={() => setOpen(true)}>
+        Show profile
+      </button>
+      {open && (
+        <Suspense fallback={<span>Loading portrait...</span>}>
+          <Avatar {...profile} title="Sam" />
+        </Suspense>
+      )}
+    </>
+  )
+}
+```
+
+Omitted options use the renderer defaults. The loader skips the graphic unless the shirt is GraphicShirt, skips facial hair under Hijab and skips glasses under Eyepatch. A failed import rejects the promise. Keep a Suspense boundary even after preloading because React may still suspend on first render. Use an error boundary for rendering failures. Repeated calls reuse the module cache. Preloading an entire catalog defeats code splitting.
+
+For a saved code, call `decodeAvatar(code)` from `keaavatar/catalog` first and only preload a non-null result. To measure your app, use a production build with an empty browser cache and compare initial JS with the total after the first portrait renders. A bundler must preserve dynamic imports to load models separately.
+
 ## Catalog and generation in 1.2
 
 The `keaavatar/catalog` entry works in ESM and CommonJS without loading React or artwork. The root entry re-exports these values for React consumers.

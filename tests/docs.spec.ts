@@ -26,6 +26,10 @@ test("usage guide opens docs with working examples", async ({
       )
     ).toBe(await block.locator("code").textContent())
   }
+  await page.getByRole("button", { name: "Copy Preload a profile" }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    'preloadAvatar(presets["winter-v1"])'
+  )
   await page.getByLabel("Seed", { exact: true }).fill('Team "A"')
   await expect(page.getByLabel("Seeded avatar", { exact: true })).toContainText(
     JSON.stringify('Team "A"')

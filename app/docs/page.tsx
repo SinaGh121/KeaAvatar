@@ -176,9 +176,8 @@ export default function Profile() {
               Use <code>encodeAvatar</code> with a complete portrait. An
               incomplete or invalid choice throws a RangeError.{" "}
               <code>decodeAvatar</code> returns null for an invalid or
-              unsupported code. The helpers and short links require KeaAvatar
-              1.4.0 or later. Use 1.5.0 or later for K2 and K3 codes with the
-              new stubble, eyebrow or mouth options.
+              unsupported code. Use KeaAvatar 1.5.0 or later from npm for all
+              three code formats (K1, K2 and K3).
             </p>
             <Snippet
               label="Save and restore"
@@ -240,7 +239,10 @@ export default function RandomProfile() {
               Use <code>keaavatar/lazy</code> in an ESM project with dynamic
               import splitting. Only the selected artwork loads on demand. Keep
               a Suspense boundary close to the portrait so changing a hairstyle
-              can show a local loading state.
+              can show a local loading state. Use the regular{" "}
+              <code>keaavatar</code> entry for synchronous server rendering or
+              CommonJS. Import only <code>keaavatar/catalog</code> when you need
+              codes, colors or presets without React or SVG artwork.
             </p>
             <Snippet
               label="Lazy portrait"
@@ -258,6 +260,38 @@ export default function Profile() {
   )
 }`}
             />
+            <p>
+              Starting in 1.6.0, <code>preloadAvatar</code> requests the
+              selected layers in parallel. For example, start loading a profile
+              when its link receives focus or the pointer enters it. Pass the
+              same settings to the portrait on the destination page.
+            </p>
+            <Snippet
+              label="Preload a profile"
+              code={`"use client"
+
+import { preloadAvatar } from "keaavatar/lazy"
+import { presets } from "keaavatar/catalog"
+
+function warmProfile() {
+  void preloadAvatar(presets["winter-v1"]).catch(console.error)
+}
+
+export function ProfileLink() {
+  return (
+    <a href="/profile" onFocus={warmProfile} onPointerEnter={warmProfile}>
+      View profile
+    </a>
+  )
+}`}
+            />
+            <p>
+              Preloading is optional. It returns a promise and skips hidden
+              accessories, facial hair and shirt graphics. Keep Suspense and an
+              error boundary around lazy portraits. Check your production
+              network panel with a cold cache to verify the initial page
+              excludes unused artwork.
+            </p>
           </Section>
           <Section id="customization">
             <p>

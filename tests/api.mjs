@@ -1,17 +1,29 @@
 import assert from "node:assert/strict"
+import { decodeAvatar } from "../packages/keaavatar/dist/catalog.mjs"
 const root = process.argv[2] || "http://127.0.0.1:8789"
 const params = "?topType=LongHairBob&avatarStyle=Transparent&mouthType=Smile"
 for (const format of ["svg", "png"]) {
   const image = root + "/api/" + format
-  const [short, full] = await Promise.all(
-    ["?code=K14RWVZ563E53", "?preset=classic-v1"].map(async (query) => {
-      const response = await fetch(image + query)
-      assert.equal(response.status, 200)
-      return Buffer.from(await response.arrayBuffer())
-    })
-  )
-  assert.deepEqual(short, full)
-  assert.equal((await fetch(image + "?code=K14RWVZ563E54")).status, 400)
+  async function bytes(query) {
+    const response = await fetch(image + "?" + query)
+    assert.equal(response.status, 200, query)
+    return Buffer.from(await response.arrayBuffer())
+  }
+  for (const code of ["K14RWVZ563E53", "K2D35BMXCETA6", "K3F3MYNNKARAB"]) {
+    const config = decodeAvatar(code)
+    assert.ok(config)
+    const expanded = new URLSearchParams(config)
+    const short = await bytes("code=" + code)
+    assert.deepEqual(short, await bytes(expanded))
+    if (code.startsWith("K1"))
+      assert.deepEqual(short, await bytes("preset=classic-v1"))
+    expanded.set("eyeType", "Wink")
+    const override = await bytes("code=" + code + "&eyeType=Wink")
+    assert.notDeepEqual(override, short)
+    assert.deepEqual(override, await bytes(expanded))
+    const invalid = code.slice(0, -1) + "Z"
+    assert.equal((await fetch(image + "?code=" + invalid)).status, 400)
+  }
   const url = root + "/api/" + format + params
   const response = await fetch(url)
   assert.equal(response.status, 200)

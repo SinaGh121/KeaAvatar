@@ -306,3 +306,26 @@ test("invalid links and denied clipboard access show feedback inside short dialo
   await dialog.getByRole("button", { name: "Open", exact: true }).click()
   await expect(dialog.getByRole("alert")).toBeInViewport({ ratio: 0.99 })
 })
+
+test("mobile thumbnails draw near the viewport and refresh after scrolling", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/?code=K3F3MYNNKARAB")
+  const group = page.getByRole("group", {
+    name: "Hair & headwear",
+    exact: true,
+  })
+  const choices = group.getByRole("button")
+  await expect(choices.first().locator("img")).toBeVisible()
+  expect(await group.locator("img").count()).toBeLessThan(await choices.count())
+  const last = choices.last()
+  await last.scrollIntoViewIfNeeded()
+  const image = last.locator("img")
+  await expect(image).toBeVisible()
+  const old = await image.getAttribute("src")
+  await page.getByRole("button", { name: "Blonde", exact: true }).click()
+  await last.scrollIntoViewIfNeeded()
+  await expect(image).toBeVisible()
+  await expect(image).not.toHaveAttribute("src", old!)
+})

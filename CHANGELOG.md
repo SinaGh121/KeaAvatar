@@ -14,6 +14,13 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.6.0 - Unreleased
+
+- Reduced synchronous bundle size with lossless SVG path storage and shared layer ID prefixes.
+- Added typed preloadAvatar to keaavatar/lazy for parallel model imports.
+- Deferred offscreen picker artwork and prioritized the editor preview.
+- Updated the integration guide and added release checks for bundle sizes, preloading, editor behavior and all three image API code formats.
+
 ## 1.5.0 - 2026-12-27
 
 - Added ThickNatural eyebrows and a ClosedNeutral mouth. Portraits using either new option use K3 codes.

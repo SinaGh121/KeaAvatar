@@ -24,6 +24,13 @@
 - [x] Add light and heavy stubble, preserve legacy codes and align the Polo neckline.
 - [x] Add thick natural brows and a neutral closed mouth with portable codes.
 
+## 1.6.0
+
+- [x] Compact artwork, preserve output and set budgets for raw and compressed bundles.
+- [x] Add typed selective preloading and test model requests with React 17, 18 and 19.
+- [x] Limit thumbnail work and keep mobile scrolling and editing covered by browser tests.
+- [x] Document entry points and add a verification workflow without publishing or deployment.
+
 ## Artwork expansion (1.3.0)
 
 1. Establish an original layer registry alongside the pinned upstream source. Preserve existing keys and defaults, freeze the generation pool for old seeds and version the expanded pool. Record authorship and license for each new SVG.

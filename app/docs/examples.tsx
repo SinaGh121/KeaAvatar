@@ -164,8 +164,15 @@ function Preview({
   )
 }
 
+const subscribe = () => () => {}
 const api = "https://avatar.keacore.com/api/"
 export function Playground() {
+  // The static select can appear before React attaches the preview handler.
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  )
   const [preset, setPreset] = useState<keyof typeof presets>("studio-v1")
   const url = api + "svg?preset=" + preset
   const examples = {
@@ -198,6 +205,7 @@ export default function Profile() {
           <FieldLabel htmlFor="preset">Preset</FieldLabel>
           <NativeSelect
             id="preset"
+            disabled={!ready}
             value={preset}
             onChange={(e) => setPreset(e.target.value as keyof typeof presets)}
           >
@@ -370,7 +378,6 @@ export function CodeDemo() {
     </div>
   )
 }
-const subscribe = () => () => {}
 function ShortLinks({ avatar }: { avatar: Avatar }) {
   const origin = useSyncExternalStore(
     subscribe,

@@ -58,6 +58,8 @@ Run `npm pack ./packages/keaavatar` to rebuild and pack the React library. Run `
 
 For local API tests build the site first, start `npx wrangler@4.177.0 dev --local --port 8789`, then run `node tests/api.mjs`.
 
+The read-only verification workflow runs on pull requests, pushes to main and manual dispatch. It checks the static build, editor, packed library, browser rendering and local Worker. It never deploys the site or publishes the package.
+
 ## Credits and licenses
 
 [Third-party notices](THIRD_PARTY_NOTICES.md) are also [available on the website](https://avatar.keacore.com/THIRD_PARTY_NOTICES.md). After dependency changes, run `npm ci` and `python scripts/notices.py` from the repository root with Python 3.10+ and network access. Review the diff and commit the regenerated file. The script reads installed notices and verifies optional platform archives against the lockfiles before reading them. The website serves the checked-in file without running Python.
@@ -71,6 +73,10 @@ For local API tests build the site first, start `npx wrangler@4.177.0 dev --loca
 - PNG rendering uses [resvg-wasm](https://github.com/thx/resvg-js) under MPL-2.0.
 
 KeaAvatar is independently maintained. Preserve the original notices when redistributing the project.
+
+## 1.6.0 performance and loading
+
+The synchronous entry preserves all artwork and public IDs. Long SVG paths are stored losslessly and expanded once per module. The editor prioritizes the main portrait and draws picker thumbnails near the viewport. For ESM consumers, `preloadAvatar` from `keaavatar/lazy` can start model imports in parallel before a portrait mounts. See the [preloading example](packages/keaavatar/README.md#preload-a-portrait-in-160).
 
 ## 1.5.0 artwork and codes
 

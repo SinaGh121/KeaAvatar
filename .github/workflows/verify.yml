@@ -1,0 +1,40 @@
+name: Verify KeaAvatar
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            renderer/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:library
+      - run: npm run test:package
+      - run: npm run build
+      - name: Check image API on a local Worker
+        run: |
+          npx --yes wrangler@4.177.0 dev --local --ip 127.0.0.1 --port 8789 &
+          worker=$!
+          trap 'kill "$worker" || true' EXIT
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:8789/ -o /dev/null
+          node tests/api.mjs

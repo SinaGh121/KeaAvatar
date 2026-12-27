@@ -27,3 +27,11 @@ renderer/layers.js maps the eight model selectors to 133 artwork modules. The 10
 The static /docs route uses the same shell and local SVG renderer as the editor. Its examples generate copyable text directly from catalog data. K1 codes store the mixed-radix index of all 14 fields in ten base-32 digits with a prefix and one check digit. The index fits in a safe integer. Preserve the field order, counts and option prefixes in lib/catalog.ts. K2 reserves 16 facial hair indices. K3 adds a fourteenth eyebrow and fifteenth mouth, keeping the index below 32^10. Use the earliest format that represents all choices and add the zero-based format index to the check digit modulo 32. Reject unused indices and noncanonical codes by re-encoding. No lookup table of user avatars or server storage is needed.
 
 Brand artwork comes from Coolicons 5.5.0 Duotone Round face-wink in design/face-wink.svg. Light uses #7008e7 on white (7.30:1) and #f5f3ff fill at 20%. Dark uses #c4b4ff on #0a0a0a (10.67:1) and #2f0d68 fill at 20%. The dark stroke measures 5.12:1 on #41464e. The header follows the saved theme, the SVG favicon follows browser appearance. The family footer uses the KeaCore Standard mark.
+
+## 1.6.0 loading and rendering
+
+The build encodes eligible decimal tokens in long SVG paths using base 36 and verifies exact expansion before emitting module-level constants. The original source stays unchanged. Each artwork module decodes its paths once. Scoped SVG identifiers use one prefix per layer render.
+
+The ESM lazy registry generates literal import functions in the same order as the catalog. React.lazy and preloadAvatar use those functions and the browser module cache. Preloading selects the upstream fallback for omitted or invalid models and skips hidden graphics, glasses and facial hair. The synchronous and catalog entries do not expose preloadAvatar.
+
+The editor reserves thumbnail dimensions in the grid, observes visibility with a 120 px vertical margin and defers thumbnail updates while keeping selection state, export and the large portrait current. The website and image API continue to render synchronously from the full local catalog.

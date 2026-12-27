@@ -1,3 +1,4 @@
+import { expandPath } from "./expand-path.js"
 import { artwork } from "./layers.js"
 import { createHash } from "node:crypto"
 import { build } from "esbuild"
@@ -115,9 +116,25 @@ const art = await artwork(src, options, additions)
 // Intern identical long path strings without rounding any geometry.
 
 const shared = [...paths].filter(([, n]) => n > 1).map(([d]) => d)
+// Decode once per artwork module, never during a render. Skip scientific
+// notation and compact syntax with adjacent numbers. Verify exact round trips.
+function packPath(d) {
+  if (!/^[ML][MLCQVASHTZ0-9., -]+$/.test(d)) return d
+  const packed = d.replace(/(\d+)\.(\d+)/g, (raw, whole, fraction) => {
+    if (whole.length > 3 || raw.length < 7) return raw
+    const digits = Number("1" + whole + fraction)
+    if (!Number.isSafeInteger(digits)) return raw
+    return "BDF"[whole.length - 1] + digits.toString(36)
+  })
+  if (expandPath(packed) !== d) throw Error("SVG path round trip failed")
+  return packed
+}
 const plugin = {
   name: "modern-context",
   setup(builder) {
+    builder.onResolve({ filter: /^kea-expand$/ }, () => ({
+      path: resolve("expand-path.js"),
+    }))
     const catalog =
       builder.initialOptions.format === "esm"
         ? "./catalog.mjs"
@@ -131,10 +148,11 @@ const plugin = {
       namespace: "entry",
     }))
     builder.onLoad({ filter: /.*/, namespace: "entry" }, async () => ({
-      contents: (await readFile(resolve(pkg, "index.jsx"), "utf8")).replace(
-        '"kea-art"',
-        '"kea-art-lazy"'
-      ),
+      contents:
+        (await readFile(resolve(pkg, "index.jsx"), "utf8")).replace(
+          '"kea-art"',
+          '"kea-art-lazy"'
+        ) + '\nexport {preloadAvatar} from "kea-art-lazy"',
       loader: "jsx",
       resolveDir: pkg,
     }))
@@ -194,16 +212,26 @@ const plugin = {
     })
     function transform(path, source) {
       const imports = new Set()
+      const shapes = []
       const body = patchArtwork(path, source, () => removed++).replace(
         /\sd=['"]([^'"]{128,})['"]/g,
         (raw, d) => {
           const id = shared.indexOf(d)
-          if (id === -1) return raw
+          if (id === -1) {
+            const packed = packPath(d)
+            if (packed.length >= d.length) return raw
+            imports.add('import {expandPath} from "kea-expand"')
+            const name = "packedShape" + shapes.length
+            shapes.push(
+              "const " + name + "=expandPath(" + JSON.stringify(packed) + ")"
+            )
+            return " d={" + name + "}"
+          }
           imports.add("import shape" + id + ' from "kea-path:' + id + '"')
           return " d={shape" + id + "}"
         }
       )
-      const text = [...imports, body].join("\n")
+      const text = [...imports, ...shapes, body].join("\n")
       if (!text.includes("uniqueId(")) return { contents: text, loader: "tsx" }
       const file = path.replace(/[^a-zA-Z0-9]/g, "_")
       const contents = text
@@ -215,17 +243,24 @@ const plugin = {
           /(extends React\.Component[^\n{]*\{)/g,
           "$1\n static contextType=Prefix"
         )
-        .replace(
-          /private (\w+) = uniqueId\('[^']+'\)/g,
-          (_, name) =>
-            "get " +
-            name +
-            "(){return this.context+'-" +
-            file +
-            "-" +
-            name +
-            "'}"
-        )
+        .replace(/private \w+ = uniqueId\('[^']+'\)/g, "")
+        // Build the prefix once per layer instead of emitting a getter for each ID.
+        .replace(/const \{([\w,\s]+)\} = this(?![.\w])/g, (_, fields) => {
+          const names = fields
+            .split(",")
+            .map((name) => name.trim())
+            .filter(Boolean)
+          if (
+            !names.every((name) =>
+              text.includes("private " + name + " = uniqueId(")
+            )
+          )
+            throw Error(path)
+          return (
+            `const baseId = this.context + "-${file}-";` +
+            names.map((name) => `const ${name} = baseId + "${name}";`).join("")
+          )
+        })
       if (
         contents.includes("uniqueId(") ||
         !contents.includes("contextType=Prefix")
@@ -397,5 +432,14 @@ await writeFile(
   `export * from "./index.cjs";
 import type { AvatarProps } from "./index.cjs";
 export default function AvatarComponent(props: AvatarProps): import("react").ReactElement;
+`
+)
+
+await writeFile(
+  resolve(dist, "lazy.d.mts"),
+  `export * from "./index.mjs";
+export { default } from "./index.mjs";
+import type { AvatarConfig } from "./catalog.mjs";
+export declare function preloadAvatar(config?: AvatarConfig): Promise<void>;
 `
 )

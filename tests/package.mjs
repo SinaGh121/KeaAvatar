@@ -31,6 +31,7 @@ try {
     ),
     "dist/components.mjs",
     "dist/lazy.mjs",
+    "dist/lazy.d.mts",
     "dist/index.mjs",
     "dist/index.cjs",
     "dist/index.d.ts",
@@ -109,9 +110,12 @@ try {
         })
         const bytes = gzipSync(result.outputFiles[0].contents).length
         console.log(path, name, bytes, "gzip bytes")
-        // The full synchronous bundle includes all 133 models. Keep the 1.2.1
-        // baseline plus 5 KB for the 29 additions. Lazy limits stay unchanged.
-        if (name === "default" || name === "Piece") assert.ok(bytes < 120069)
+        // Keep both the uncompressed JS and the transfer size below 1.5.0.
+        if (name === "default" || name === "Piece") {
+          console.log(name, result.outputFiles[0].contents.length, "raw bytes")
+          assert.ok(result.outputFiles[0].contents.length < 305000)
+          assert.ok(bytes < 119000)
+        }
         if (name === "AvatarStyle") assert.ok(bytes < 5000)
         if (path === "keaavatar/catalog") {
           assert.ok(bytes < 5000)
@@ -158,7 +162,10 @@ try {
         `
         import Avatar, { AvatarStyle, Piece, isAvatarOption, type AvatarOptions, type AvatarConfig, type PieceConfig, type TopType, validateAvatarConfig } from "keaavatar"
         import Legacy from "avataaars"
-        import Lazy, { Piece as LazyPiece } from "keaavatar/lazy"
+        import Lazy, { Piece as LazyPiece, preloadAvatar } from "keaavatar/lazy"
+        const warm: Promise<void> = preloadAvatar({eyeType:"Wink"})
+        // @ts-expect-error Only valid catalog options can be preloaded.
+        preloadAvatar({eyeType:"unknown"})
         const lazy = <><Lazy topType="LongHairBob"/><LazyPiece pieceType="eyes"/></>
         import { encodeAvatar, decodeAvatar, generateAvatar, presets, colors, options, type SkinColor } from "keaavatar/catalog"
         const restored = decodeAvatar(encodeAvatar(generateAvatar(0)))

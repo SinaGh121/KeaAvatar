@@ -18,6 +18,7 @@ export async function artwork(src, options, additions) {
   const selectors = new Map()
   const modules = new Map()
   const entries = {}
+  const defaults = {}
   for (const [key, folder] of Object.entries(folders)) {
     const graphics = key === "graphicType"
     const file = "avatar/" + folder + (graphics ? "" : "/index.tsx")
@@ -25,6 +26,7 @@ export async function artwork(src, options, additions) {
     const fallback = source.match(/defaultOption=\{(\w+)\}/)?.[1]
     if (!options[key].includes(fallback))
       throw Error("Unexpected default in " + file)
+    defaults[key] = fallback
     selectors.set(
       file,
       `import { createLayer } from "kea-prefix"
@@ -71,12 +73,41 @@ export async function artwork(src, options, additions) {
             ? "./art-" + key + "-" + name + ".mjs"
             : entries["art-" + key + "-" + name]
         )
-        if (lazy) return name + ": React.lazy(()=>import(" + path + "))"
+        if (lazy) return "()=>import(" + path + ")"
         const local = key + "_" + name
         imports.push("import " + local + " from " + path)
         return name + ": " + local
       })
-      groups.push(key + ":{" + members.join(",") + "}")
+      groups.push(
+        key + (lazy ? ":[" : ":{") + members.join(",") + (lazy ? "]" : "}")
+      )
+    }
+    if (lazy) {
+      return `
+        import * as React from "react"
+        import {options} from "../../lib/catalog"
+        const loaders = {${groups.join(",")}}
+        const defaults = ${JSON.stringify(defaults)}
+        const layers = {}
+        for (const [key, choices] of Object.entries(loaders)) {
+          layers[key] = {}
+          choices.forEach((load,index) => {
+            layers[key][options[key][index]] = React.lazy(load)
+          })
+        }
+        export default layers
+        export async function preloadAvatar(config = {}) {
+          const pending = []
+          for (const [key, choices] of Object.entries(loaders)) {
+            if (key === "graphicType" && config.clotheType !== "GraphicShirt") continue
+            if (key === "facialHairType" && config.topType === "Hijab") continue
+            if (key === "accessoriesType" && config.topType === "Eyepatch") continue
+            const index = options[key].indexOf(config[key])
+            pending.push(choices[index < 0 ? options[key].indexOf(defaults[key]) : index]())
+          }
+          await Promise.all(pending)
+        }
+      `
     }
     return imports.join("\n") + "\nexport default {" + groups.join(",") + "}"
   }

@@ -19,7 +19,8 @@ export async function checkLazy({
       contents: `
       import React from "react"
       import { ${legacy ? "render" : "createRoot"} } from "react-dom${legacy ? "" : "/client"}"
-      import Avatar, {Piece} from "keaavatar/lazy"
+      import Avatar, {Piece, preloadAvatar} from "keaavatar/lazy"
+      window.preload = preloadAvatar
       const el = document.querySelector("main")
       ${legacy ? "" : "const root=createRoot(el)"}
       window.show = (props) => {
@@ -85,6 +86,17 @@ export async function checkLazy({
       if (props.graphicType === "Diamond") {
         await page.reload()
         requested.length = 0
+        await page.evaluate((props) => window.preload(props), props)
+        const paths = selected()
+          .map((file) => file.slice(0, file.lastIndexOf("-")))
+          .sort()
+        const expected = Object.entries(props)
+          .filter(([key]) => key.endsWith("Type"))
+          .map(([key, value]) => "art-" + key + "-" + value)
+          .sort()
+        assert.deepEqual(paths, expected)
+        await page.evaluate((props) => window.preload(props), props)
+        assert.equal(selected().length, paths.length)
       }
       props.idPrefix = "sample"
       const expected = server.renderToStaticMarkup(
@@ -115,11 +127,33 @@ export async function checkLazy({
       selected().some((name) => name.startsWith("art-graphicType-Diamond-"))
     )
     assert.ok(!selected().some((name) => name.includes("LongHairFrida")))
+    for (const [topType, hidden] of [
+      ["Hijab", "facialHairType"],
+      ["Eyepatch", "accessoriesType"],
+    ]) {
+      await page.reload()
+      requested.length = 0
+      await page.evaluate(
+        (topType) => window.preload({ topType, eyeType: "__proto__" }),
+        topType
+      )
+      assert.equal(selected().length, 6)
+      assert.ok(
+        selected().some((file) => file.startsWith("art-eyeType-Default-"))
+      )
+      assert.ok(
+        !selected().some(
+          (file) =>
+            file.startsWith("art-" + hidden + "-") ||
+            file.startsWith("art-graphicType-")
+        )
+      )
+    }
     assert.deepEqual(failures, [])
     console.log(
-      "Lazy selections",
-      selected().length,
-      "chunks, React",
+      "Preloaded studio portrait",
+      studio.length,
+      "models, React",
       react.version
     )
   } finally {
@@ -155,7 +189,7 @@ export async function checkLazy({
       .filter((file) => initial.has("output/" + basename(file.path)))
       .reduce((sum, file) => sum + gzipSync(file.contents).length, 0)
   const bytes = size()
-  assert.ok(bytes < 12000)
+  assert.ok(bytes < 9800)
   console.log("Lazy entry including static dependencies", bytes, "gzip bytes")
   for (const name of studio) {
     const chunk = Object.keys(result.metafile.outputs).find((file) =>
@@ -164,7 +198,7 @@ export async function checkLazy({
     assert.ok(chunk, name)
     visit(chunk)
   }
-  assert.ok(studio.length >= 7 && size() < 35000)
+  assert.ok(studio.length === 8 && size() < 21000)
   console.log(
     "studio-v1 with lazy entry",
     size(),
