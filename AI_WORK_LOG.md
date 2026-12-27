@@ -181,3 +181,15 @@ Matched 576 preset and option combinations against the local 1.5.0 archive. In a
 ## 1.6.0 release preparation
 
 Verified the release archive against the tested SHA-512 digest. All 18 site checks, the repeated documentation test, local Worker API checks, React 17-19 package fixtures, lint, type checks and static export passed. The main branch verification workflow has read-only permissions. Site deployment and registry publication are separate steps.
+
+## 1.7.0 local candidate
+
+Added optional nose shapes, freckles and frame colors across the editor, documentation and package. Compared 576 SVGs and codes plus 100 seeds against the 1.6.0 archive. Checked K4 in the local SVG and PNG Worker and reviewed the mobile and desktop pickers. No publication or deployment.
+
+## 1.8.0 local candidate
+
+Added the isolated keaavatar/ai entry, local photo suggestion preview, JSON import, guide and generated reference assets. Registered the maintenance rule in AGENTS.md. Verified 207 distinct choices within their groups, 398 compatibility checks, 21 browser tests, lint, types, production build and local Worker routes. Checked React 17-19 packed installs and Chromium, Firefox and WebKit library tests. The local archive matches the tested package digest. Tests use sample assistant responses. No external model received photos. No publication or deployment.
+
+## 1.8.0 release preparation
+
+Combined the unpublished 1.7.0 facial details and 1.8.0 assistant workflow into one release from 1.6.0. Verified the tested archive and staged it under the latest tag for npm approval. The push workflow only runs verification. The Cloudflare Worker and static assets are released separately.

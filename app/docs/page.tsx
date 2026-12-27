@@ -20,6 +20,7 @@ const sections = {
   react: "React & Next.js",
   html: "HTML",
   "image-api": "Image API",
+  ai: "Photo matching",
   "avatar-codes": "Avatar codes",
   "random-and-seed": "Random & seed",
   "lazy-loading": "Lazy loading",
@@ -159,11 +160,36 @@ export default function Profile() {
               details out of query strings.
             </p>
           </Section>
+          <Section id="ai">
+            <p>
+              Use the <a href="/ai">photo guide</a> with your preferred
+              image-capable assistant. Send only authorized images to that
+              service. The optional <code>keaavatar/ai</code> entry works
+              locally without a model, API key or React import.
+            </p>
+            <Snippet
+              label="Match a photo"
+              code={`import { getAvatarPrompt, getAvatarCatalog, parseAvatarResponse } from "keaavatar/ai"
+
+const prompt = getAvatarPrompt()
+const choices = getAvatarCatalog().options
+
+// Replace this sample with the assistant's reply.
+const result = parseAvatarResponse('{"topType":"LongHairSweptBack","noseType":"Button"}')
+if (result) console.log(result.avatar, result.code, result.url)`}
+            />
+            <p>
+              Paste a JSON object in Share or preview it in Create from photo.
+              Missing fields use the classic preset. Unknown fields or invalid
+              choices return null. Check the{" "}
+              <a href="/ai/reference">visual reference</a> for exact names.
+            </p>
+          </Section>
           <Section id="avatar-codes">
             <p>
-              Save an edited portrait as a 13-character code. It stores all 14
-              choices, including hidden colors. No account or lookup service is
-              required. Anyone with the code can read those choices.
+              Save an edited portrait as a 13 or 15 character code. It stores
+              all 17 choices, including hidden colors. No account or lookup
+              service is required. Anyone with the code can read those choices.
             </p>
             <p>
               In the editor, choose <strong>Share</strong> to copy the code, a
@@ -176,8 +202,18 @@ export default function Profile() {
               Use <code>encodeAvatar</code> with a complete portrait. An
               incomplete or invalid choice throws a RangeError.{" "}
               <code>decodeAvatar</code> returns null for an invalid or
-              unsupported code. Use KeaAvatar 1.5.0 or later from npm for all
-              three code formats (K1, K2 and K3).
+              unsupported code. K1, K2 and K3 stay unchanged. Choose Nose or
+              Freckles under Face, or select glasses and a Frame color under
+              Extras. Custom details use K4 and require KeaAvatar 1.7.0 or
+              later.
+            </p>
+            <Snippet
+              label="Customize facial details"
+              code={`<Avatar accessoriesType="Round" frameColor="Red"
+  noseType="Button" frecklesType="Dense" />`}
+            />
+            <p>
+              Try <code>K41DB0V7PJD9KJ3</code> in the preview above.
             </p>
             <Snippet
               label="Save and restore"

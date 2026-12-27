@@ -14,6 +14,16 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.8.0 - 2026-12-27
+
+- Added local photo matching with an external assistant, copyable prompts, an offline reference sheet, preview and undo. Share also accepts JSON.
+- Added the optional keaavatar/ai entry and generated AI reference assets with catalog consistency checks.
+
+### Facial details included from the unpublished 1.7.0 candidate
+
+- Added three nose shapes, light and dense freckles, and seven frame colors across all ten glasses designs.
+- Added optional detail props, editor controls, image query parameters and K4 sharing. Original choices keep their existing codes and seeded output.
+
 ## 1.6.0 - 2026-12-27
 
 - Reduced synchronous bundle size with lossless SVG path storage and shared layer ID prefixes.

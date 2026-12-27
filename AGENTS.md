@@ -24,3 +24,5 @@ Use the official shadcn CLI and examples. The baseline is Base UI, base-nova, ne
 
 Run npm run lint, npm run typecheck, npm test and npm run build after meaningful changes. Update the project notes with behavior or architecture changes.
 Use Sora SemiBold for the brand wordmark only. Check workflow triggers before pushing. Deploy static assets separately.
+
+Keep AI resources synchronized with catalog, artwork, option dependencies and link or code changes. Update lib/ai.ts and renderer/reference.js when matching rules or visible contexts change. Never edit generated public/ai files directly. Run npm run renderer and node tests/ai.mjs, review the sheet and check /ai, /ai/reference, /llms.txt, /docs and the keaavatar/ai package exports. Update the guide, tests and docs in the same change.

@@ -98,6 +98,21 @@ function UsageGuide() {
             </dd>
           </div>
           <div>
+            <dt className="font-medium">Create from a photo</dt>
+            <dd className="text-muted-foreground">
+              Use your own AI assistant and paste its JSON into Create from
+              photo.{" "}
+              <a
+                className="underline underline-offset-4"
+                href="/ai"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read the photo guide
+              </a>
+            </dd>
+          </div>
+          <div>
             <dt className="font-medium">Share an editable avatar</dt>
             <dd className="text-muted-foreground">
               Choose Share to copy a short link, full link or avatar code. Paste

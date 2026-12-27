@@ -334,3 +334,39 @@ test("mobile thumbnails draw near the viewport and refresh after scrolling", asy
   await expect(image).toBeVisible()
   await expect(image).not.toHaveAttribute("src", old!)
 })
+
+test("optional details survive sharing on mobile and desktop", async ({
+  page,
+}) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 760 })
+    await page.goto("/?code=K14RWVZ563E53")
+    const tab = (name: string) => page.getByRole("tab", { name }).click()
+    const pick = (group: string, name: string) =>
+      page
+        .getByRole("group", { name: group, exact: true })
+        .getByRole("button", { name, exact: true })
+        .click()
+    await tab("Face")
+    await pick("Nose", "Button")
+    await pick("Freckles", "Dense")
+    await tab("Extras")
+    await pick("Frame color", "Red")
+    const portrait = page.getByAltText("Your avatar")
+    const src = await portrait.getAttribute("src")
+    expect(decodeURIComponent(src!)).toContain("#B33141")
+    await page.getByRole("button", { name: "Share", exact: true }).click()
+    await expect(page.locator("#share-1")).toHaveValue("K41DB0V7PJD9KJ3")
+    await page.goto("/?code=K41DB0V7PJD9KJ3")
+    await expect(portrait).toHaveAttribute("src", src!)
+    await tab("Extras")
+    await pick("Frame color", "Original")
+    await pick("Glasses", "None")
+    await expect(page.getByRole("group", { name: "Frame color" })).toHaveCount(
+      0
+    )
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(width)
+  }
+})

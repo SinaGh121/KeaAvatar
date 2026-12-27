@@ -14,6 +14,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
+import { parseAvatarResponse } from "@/lib/ai"
 import { readAvatar } from "@/lib/config"
 import {
   decodeAvatar,
@@ -26,6 +27,8 @@ import {
 
 function parseSharedAvatar(input: string) {
   const value = input.trim()
+  if (value.startsWith("{") || value.includes("```"))
+    return parseAvatarResponse(value)?.avatar ?? null
   if (!value.includes("?")) return decodeAvatar(value)
   let url: URL
   try {
@@ -165,7 +168,7 @@ export function AvatarCodeDialog({
               <InputGroupInput
                 id="load-code"
                 value={draft}
-                placeholder="Paste a code or link"
+                placeholder="Paste a code, link or JSON"
                 autoComplete="off"
                 spellCheck={false}
                 aria-invalid={error}
@@ -188,7 +191,7 @@ export function AvatarCodeDialog({
             </InputGroup>
             {error && (
               <FieldError ref={revealFeedback} id="code-error">
-                Enter a valid avatar code or KeaAvatar link.
+                Enter a valid avatar code, KeaAvatar link or JSON object.
               </FieldError>
             )}
           </Field>

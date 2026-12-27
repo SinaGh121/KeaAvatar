@@ -36,5 +36,11 @@
 1. Establish an original layer registry alongside the pinned upstream source. Preserve existing keys and defaults, freeze the generation pool for old seeds and version the expanded pool. Record authorship and license for each new SVG.
 2. Pilot four layers: a low fade, a denim jacket, thin rectangular glasses and a closed-mouth smile. Review the fit in a contact sheet before producing a batch. Keep eye choices visible in editor thumbnails when the portrait wears sunglasses.
 3. Implemented 25 additions including the pilot: nine hairstyles (low fade, buzz cut, taper curls, high ponytail, double buns, box braids, cornrows, long waves, swept back), six outfits (denim jacket, polo, turtleneck, varsity jacket, open overshirt, scrubs), four glasses (thin rectangle, cat-eye, aviator, rimless), six facial details (closed-mouth smile, half-smile, relaxed eyes, one raised brow, stubble and a goatee).
-4. Consider separate optional frame color, nose shape and freckle controls after the pilot. Keep the existing default nose and allow old URLs to omit all new fields.
+4. Implemented optional frame color, nose shape and freckles in the local 1.7.0 candidate. Old URLs may omit all three fields.
 5. Check every new layer against all seven skin tones, dark/light/transparent backgrounds, the circle crop, hair and frame overlap, and beard and collar overlap. Verify PNG/SVG, legacy links, deterministic seeds, selective downloads and bundle limits before release.
+
+## 1.8.0
+
+- [x] Add an optional provider-independent prompt, catalog and response parser.
+- [x] Add the photo workflow, preview, undo, Share JSON import and guides.
+- [x] Generate offline and online reference assets and check synchronization.

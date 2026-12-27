@@ -61,6 +61,24 @@ function patchArtwork(path, source, onPaint) {
     if (updated === text) throw Error("Unexpected Avataaars source: " + path)
     text = updated
   }
+  if (
+    path.startsWith("avatar/top/accessories/") &&
+    !path.endsWith("/Blank.tsx")
+  ) {
+    // Change only the frame paint. Lens gradients and highlights stay intact.
+    replace(
+      /fill='(#252C2F|#D6EAF2|#F4F4F4)'/g,
+      "fill={this.props.frame ?? '$1'}"
+    )
+  }
+  if (path === "avatar/face/nose/Default.tsx") {
+    replace("export default class Default", "class Default")
+    text += `
+      import FaceDetails from "kea-details"
+      export default function Nose() {
+        return <FaceDetails><Default /></FaceDetails>
+      }`
+  }
   if (path === "avatar/index.tsx" || path === "avatar/piece.tsx") {
     replace(
       /(<svg\s[^>]*)(>)/,
@@ -105,6 +123,8 @@ function patchArtwork(path, source, onPaint) {
   return text
 }
 const { options } = JSON.parse(await readFile("../lib/options.json", "utf8"))
+const details = JSON.parse(await readFile("../lib/details.json", "utf8"))
+Object.assign(options, details)
 const additions = JSON.parse(await readFile("../lib/originals.json", "utf8"))
 for (const [key, names] of Object.entries(additions)) {
   for (const name of names) {
@@ -268,6 +288,9 @@ const plugin = {
         throw Error(path)
       return { contents, loader: "tsx" }
     }
+    builder.onResolve({ filter: /^kea-details$/ }, () => ({
+      path: resolve("artwork/FaceDetails.jsx"),
+    }))
     builder.onResolve({ filter: /^kea-prefix$/ }, () => ({
       path: resolve(pkg, "selector.jsx"),
     }))
@@ -279,6 +302,24 @@ for (const format of ["esm", "cjs"]) {
     bundle: true,
     format,
     outfile: resolve(dist, format === "esm" ? "catalog.mjs" : "catalog.cjs"),
+  })
+  const ext = format === "esm" ? "mjs" : "cjs"
+  await build({
+    entryPoints: ["../lib/ai.ts"],
+    bundle: true,
+    format,
+    outfile: resolve(dist, "ai." + ext),
+    plugins: [
+      {
+        name: "shared-catalog",
+        setup(builder) {
+          builder.onResolve({ filter: /^\.\/catalog$/ }, () => ({
+            path: "./catalog." + ext,
+            external: true,
+          }))
+        },
+      },
+    ],
   })
   const result = await build({
     entryPoints:
@@ -343,7 +384,7 @@ const values = Object.entries(options)
     ([key, choices]) =>
       "  " +
       key +
-      ": " +
+      (Object.hasOwn(details, key) ? "?: " : ": ") +
       choices.map((value) => JSON.stringify(value)).join(" | ") +
       ";"
   )
@@ -364,7 +405,7 @@ ${Object.keys(options)
       (key === "avatarStyle"
         ? "AvatarStyleValue"
         : key[0].toUpperCase() + key.slice(1)) +
-      ' = AvatarOptions["' +
+      ' = Required<AvatarOptions>["' +
       key +
       '"];'
   )
@@ -373,9 +414,9 @@ export type AvatarConfig = Partial<Omit<AvatarOptions, "pieceType">>;
 export type PieceConfig = AvatarConfig & Pick<AvatarOptions, "pieceType">;
 export declare function validateAvatarConfig(input: unknown): { config: Partial<AvatarOptions>; invalidKeys: string[] };
 export declare enum AvatarStyle { Circle="Circle", Transparent="Transparent" }
-export declare function isAvatarOption<K extends keyof AvatarOptions>(key: K, value: unknown): value is AvatarOptions[K];
-type Portrait = Omit<AvatarOptions, "pieceType">;
-export declare function encodeAvatar(avatar: Portrait): string;
+export declare function isAvatarOption<K extends keyof AvatarOptions>(key: K, value: unknown): value is Required<AvatarOptions>[K];
+type Portrait = Required<Omit<AvatarOptions, "pieceType">>;
+export declare function encodeAvatar(avatar: Omit<AvatarOptions, "pieceType">): string;
 export declare function decodeAvatar(code: string): Portrait | null;
 export declare const options: { readonly [K in keyof Portrait]: readonly Portrait[K][] };
 export declare const pieceTypes: readonly PieceType[];
@@ -443,3 +484,11 @@ import type { AvatarConfig } from "./catalog.mjs";
 export declare function preloadAvatar(config?: AvatarConfig): Promise<void>;
 `
 )
+
+const aiTypes = `import type { options, colors, presets, generateAvatar } from "./catalog.cjs";
+export declare function getAvatarCatalog(): { version: string; options: typeof options; colors: typeof colors; defaults: typeof presets["classic-v1"]; reference: string };
+export declare function getAvatarPrompt(): string;
+export declare function parseAvatarResponse(input: unknown): { avatar: ReturnType<typeof generateAvatar>; code: string; url: string } | null;
+`
+for (const name of ["ai.d.ts", "ai.d.cts", "ai.d.mts"])
+  await writeFile(resolve(dist, name), aiTypes)

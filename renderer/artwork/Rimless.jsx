@@ -1,12 +1,12 @@
 // KeaAvatar contributors, MIT
 import * as React from "react"
 
-export default function Rimless() {
+export default function Rimless({ frame }) {
   return (
     <g
       fill="#D6F1FF"
       fillOpacity=".23"
-      stroke="#29343E"
+      stroke={frame ?? "#29343E"}
       strokeOpacity=".24"
       strokeWidth="1.5"
     >

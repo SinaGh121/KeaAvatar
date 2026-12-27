@@ -11,6 +11,9 @@ const { options } = JSON.parse(
 const additions = JSON.parse(readFileSync("lib/originals.json"))
 for (const [key, values] of Object.entries(additions))
   options[key].push(...values)
+const legacyOptions = { ...options }
+const details = JSON.parse(readFileSync("lib/details.json"))
+Object.assign(options, details)
 const base = Object.fromEntries(
   Object.entries(options).map(([k, v]) => [k, v[0]])
 )
@@ -23,6 +26,7 @@ let count = 0
 for (const [part, values] of Object.entries(options)) {
   for (const value of values) {
     const props = { ...base, [part]: value }
+    if (part === "frameColor") props.accessoriesType = "Round"
     if (part === "hatColor") props.topType = "Turban"
     const expected = renderToStaticMarkup(
       React.createElement(Avatar, { ...props, idPrefix: "image" })
@@ -76,6 +80,9 @@ assert.deepEqual(generateAvatar(0), {
   eyebrowType: "UnibrowNatural",
   mouthType: "Vomit",
   skinColor: "DarkBrown",
+  noseType: "Default",
+  frecklesType: "Blank",
+  frameColor: "Original",
 })
 assert.deepEqual(generateAvatar("Sam", { topType: "typo", eyeType: "Happy" }), {
   ...generateAvatar("Sam"),
@@ -102,7 +109,7 @@ assert.equal(
   createHash("sha256")
     .update(
       JSON.stringify({
-        ...options,
+        ...legacyOptions,
         facialHairType: options.facialHairType.slice(0, 8),
         eyebrowType: options.eyebrowType.slice(0, 13),
         mouthType: options.mouthType.slice(0, 14),
@@ -138,7 +145,10 @@ for (const [part, values] of Object.entries(options)) {
   for (const name of values) {
     const data = { ...classic, [part]: name }
     const code = encodeAvatar(data)
-    assert.equal(code.length, 13)
+    assert.equal(
+      code.length,
+      part in details && name !== classic[part] ? 15 : 13
+    )
     assert.deepEqual(decodeAvatar(code), data)
   }
 }
@@ -160,3 +170,51 @@ for (const bad of [
   assert.equal(decodeAvatar(bad), null)
 assert.throws(() => encodeAvatar({}), RangeError)
 assert.throws(() => encodeAvatar({ ...classic, topType: "typo" }), RangeError)
+
+const legacy = Object.fromEntries(
+  Object.keys(legacyOptions).map((k) => [k, classic[k]])
+)
+assert.equal(encodeAvatar(legacy), "K14RWVZ563E53")
+assert.equal(renderAvatar(legacy), renderAvatar(classic))
+for (const noseType of options.noseType)
+  for (const frecklesType of options.frecklesType)
+    for (const frameColor of options.frameColor) {
+      const data = { ...neutral, noseType, frecklesType, frameColor }
+      const code = encodeAvatar(data)
+      assert.deepEqual(decodeAvatar(code.toLowerCase()), data)
+      assert.equal(
+        decodeAvatar(code.slice(0, -1) + (code.endsWith("A") ? "B" : "A")),
+        null
+      )
+    }
+for (const part of Object.keys(details))
+  assert.throws(
+    () => encodeAvatar({ ...classic, [part]: "invalid" }),
+    RangeError
+  )
+for (const accessoriesType of options.accessoriesType) {
+  const props = { ...classic, accessoriesType }
+  for (const frameColor of options.frameColor.slice(1)) {
+    const color = colors.frameColor[frameColor]
+    const svg = renderAvatar({ ...props, frameColor })
+    assert.equal(
+      svg.includes(color),
+      accessoriesType !== "Blank",
+      accessoriesType
+    )
+    assert.equal(
+      renderAvatar({ ...props, frameColor: "invalid" }),
+      renderAvatar(props)
+    )
+  }
+}
+for (const skinColor of options.skinColor)
+  for (const avatarStyle of options.avatarStyle) {
+    const portrait = { ...classic, skinColor, avatarStyle }
+    const drawings = new Set()
+    for (const noseType of options.noseType)
+      for (const frecklesType of options.frecklesType) {
+        drawings.add(renderAvatar({ ...portrait, noseType, frecklesType }))
+      }
+    assert.equal(drawings.size, 12)
+  }

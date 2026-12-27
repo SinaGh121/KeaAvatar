@@ -1,5 +1,6 @@
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { AvatarCodeDialog } from "./avatar-code-dialog"
+import { PhotoDialog } from "./photo-match"
 import { Embed } from "./embed"
 import { renderAvatar } from "@/lib/render"
 import {
@@ -144,16 +145,6 @@ function Customizer({ start }: { start: Avatar | null }) {
           <CardTitle className="self-center">Preview</CardTitle>
           <CardAction className="flex gap-1">
             <Button
-              size="sm"
-              variant="ghost"
-              aria-label="Randomize"
-              title="Randomize"
-              onClick={() => update(randomAvatar(avatar.avatarStyle))}
-            >
-              <Shuffle data-icon="inline-start" />
-              <span className="hidden min-[380px]:inline">Randomize</span>
-            </Button>
-            <Button
               size="icon-sm"
               variant="ghost"
               aria-label="Undo"
@@ -186,7 +177,7 @@ function Customizer({ start }: { start: Avatar | null }) {
             ref={preview}
             tabIndex={-1}
             aria-label="Avatar preview"
-            className="w-full max-w-36 sm:max-w-48 lg:max-w-[clamp(11rem,calc((100dvh-26rem)*264/280),20rem)]"
+            className="w-full max-w-36 sm:max-w-48 lg:max-w-[clamp(11rem,calc((100dvh-29rem)*264/280),20rem)]"
           >
             <Portrait src={src} alt="Your avatar" />
           </div>
@@ -206,6 +197,17 @@ function Customizer({ start }: { start: Avatar | null }) {
               Transparent
             </ToggleGroupItem>
           </ToggleGroup>
+          <div className="grid w-full grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              aria-label="Randomize"
+              onClick={() => update(randomAvatar(avatar.avatarStyle))}
+            >
+              <Shuffle data-icon="inline-start" />
+              Randomize
+            </Button>
+            <PhotoDialog apply={update} />
+          </div>
           <div className="grid w-full grid-cols-[1fr_auto] gap-2">
             {(["png", "svg"] as const).map((format) => (
               <Button
@@ -303,6 +305,8 @@ function Customizer({ start }: { start: Avatar | null }) {
               {picker("eyeType", "Eyes")}
               {picker("eyebrowType", "Eyebrows")}
               {picker("mouthType", "Mouth")}
+              {picker("noseType", "Nose")}
+              {picker("frecklesType", "Freckles")}
             </LibraryTab>
             <LibraryTab
               value="extras"
@@ -315,7 +319,11 @@ function Customizer({ start }: { start: Avatar | null }) {
               {avatar.topType === "Eyepatch" ? (
                 <p>Remove the eyepatch to wear glasses.</p>
               ) : (
-                picker("accessoriesType", "Glasses")
+                <>
+                  {picker("accessoriesType", "Glasses")}
+                  {avatar.accessoriesType !== "Blank" &&
+                    picker("frameColor", "Frame color")}
+                </>
               )}
               {avatar.topType === "Hijab" ? (
                 <p>Facial hair is hidden by this headwear.</p>
@@ -404,7 +412,13 @@ function Picker({
   change: (key: Part, value: string) => void
 }) {
   const [filter, setFilter] = useState("All")
-  const face = ["eyeType", "mouthType", "eyebrowType"].includes(part)
+  const face = [
+    "eyeType",
+    "mouthType",
+    "eyebrowType",
+    "noseType",
+    "frecklesType",
+  ].includes(part)
   const values =
     part === "topType" && filter !== "All"
       ? options.topType.filter((value) => hairGroup(value) === filter)
@@ -454,6 +468,7 @@ function Picker({
       >
         {values.map((value) => {
           const checked = avatar[part] === value
+          const original = part === "frameColor" && value === "Original"
           const preview = {
             ...previewAvatar,
             avatarStyle: "Transparent",
@@ -472,14 +487,23 @@ function Picker({
               aria-label={label(value)}
               title={label(value)}
               onClick={() => change(part, value)}
-              style={palette ? { backgroundColor: palette[value] } : undefined}
+              style={
+                palette && !original
+                  ? { backgroundColor: palette[value] }
+                  : undefined
+              }
               className={cn(
                 "cursor-pointer scroll-mt-40 border transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-4 lg:scroll-mt-2 lg:scroll-mb-2",
-                palette ? "size-8 rounded-full" : "rounded-lg bg-muted/50 p-1",
+                original
+                  ? "h-8 rounded-full px-3 text-sm"
+                  : palette
+                    ? "size-8 rounded-full"
+                    : "rounded-lg bg-muted/50 p-1",
                 checked &&
                   "ring-2 ring-foreground ring-offset-2 ring-offset-background"
               )}
             >
+              {original && "Original"}
               {!palette &&
                 (face ? (
                   <div className="overflow-hidden rounded-md">
@@ -490,7 +514,9 @@ function Picker({
                           ? "-translate-y-[10%]"
                           : part === "eyebrowType"
                             ? "translate-y-[25%]"
-                            : "translate-y-[12%]"
+                            : part === "eyeType"
+                              ? "translate-y-[12%]"
+                              : "translate-y-[5%]"
                       )}
                     >
                       <Thumbnail {...preview} />

@@ -1,5 +1,7 @@
 # Project specification
 
-Build a free, independent avatar editor with the original Avataaars appearance. Support the 14 original configuration keys, immediate previews, undo, redo, reset, randomize, shareable URLs, transparent or circular backgrounds and local SVG and PNG downloads. No accounts or backend are required.
+Build a free, independent avatar editor with the original Avataaars appearance. Support the 14 original configuration keys and optional nose, freckle and glasses frame settings, immediate previews, undo, redo, reset, randomize, shareable URLs, transparent or circular backgrounds and local SVG and PNG downloads. No accounts or backend are required.
 
 Version 1 includes Avataaars migration, a React 17-19 component package, embeddable snippets, standalone rendering and optional public image endpoints. Keep the web editor usable without the API. Include static project documentation with live examples and portable avatar codes that round-trip all choices without server storage.
+
+Photo matching uses a user-selected assistant. Only its text response enters KeaAvatar. Keep the visual reference, machine-readable catalog, prompt, offline downloads and optional keaavatar/ai entry aligned with the renderer.

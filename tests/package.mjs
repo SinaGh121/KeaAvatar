@@ -29,6 +29,11 @@ try {
     ...["mjs", "cjs", "d.mts", "d.cts", "d.ts"].map(
       (ext) => "dist/catalog." + ext
     ),
+    "dist/ai.cjs",
+    "dist/ai.mjs",
+    "dist/ai.d.mts",
+    "dist/ai.d.cts",
+    "dist/ai.d.ts",
     "dist/components.mjs",
     "dist/lazy.mjs",
     "dist/lazy.d.mts",
@@ -83,6 +88,15 @@ try {
     const react = req("react")
     const lib = req("keaavatar")
     const catalog = req("keaavatar/catalog")
+    const ai = req("keaavatar/ai")
+    assert.deepEqual(ai.getAvatarCatalog().options, catalog.options)
+    assert.equal(
+      ai.parseAvatarResponse(ai.getAvatarCatalog().defaults).code,
+      "K14RWVZ563E53"
+    )
+    assert.ok(
+      ai.getAvatarPrompt().includes(JSON.stringify(ai.getAvatarCatalog()))
+    )
     assert.deepEqual(
       catalog.generateAvatar("stable"),
       lib.generateAvatar("stable")
@@ -94,6 +108,7 @@ try {
         ["keaavatar", "AvatarStyle"],
         ["keaavatar/catalog", "AvatarStyle"],
         ["keaavatar/catalog", "*"],
+        ["keaavatar/ai", "*"],
       ]) {
         const spec = name === "*" ? "* as value" : "{" + name + " as value}"
         const result = buildSync({
@@ -117,6 +132,17 @@ try {
           assert.ok(bytes < 119000)
         }
         if (name === "AvatarStyle") assert.ok(bytes < 5000)
+        if (path === "keaavatar/ai") {
+          assert.deepEqual(
+            Object.values(result.metafile.outputs)[0].imports,
+            []
+          )
+          assert.ok(
+            Object.keys(result.metafile.inputs).every(
+              (file) => file === "<stdin>" || /\/(ai|catalog)\.mjs$/.test(file)
+            )
+          )
+        }
         if (path === "keaavatar/catalog") {
           assert.ok(bytes < 5000)
           assert.deepEqual(
@@ -161,6 +187,10 @@ try {
         join(cwd, "test.tsx"),
         `
         import Avatar, { AvatarStyle, Piece, isAvatarOption, type AvatarOptions, type AvatarConfig, type PieceConfig, type TopType, validateAvatarConfig } from "keaavatar"
+        import { getAvatarPrompt, parseAvatarResponse, getAvatarCatalog } from "keaavatar/ai"
+        const prompt: string = getAvatarPrompt()
+        const result = parseAvatarResponse(getAvatarCatalog().defaults)
+        if(result) encodeAvatar(result.avatar)
         import Legacy from "avataaars"
         import Lazy, { Piece as LazyPiece, preloadAvatar } from "keaavatar/lazy"
         const warm: Promise<void> = preloadAvatar({eyeType:"Wink"})
@@ -170,7 +200,13 @@ try {
         import { encodeAvatar, decodeAvatar, generateAvatar, presets, colors, options, type SkinColor } from "keaavatar/catalog"
         const restored = decodeAvatar(encodeAvatar(generateAvatar(0)))
         const fromCode = restored && <Avatar {...restored} />
-        // @ts-expect-error All 14 fields are required for an exact code.
+        const details: AvatarConfig = {noseType:"Button", frecklesType:"Light", frameColor:"Gold"}
+        const {noseType, frecklesType, frameColor, ...old} = generateAvatar(0)
+        encodeAvatar(old)
+        encodeAvatar({...old,...details})
+        // @ts-expect-error Unknown frame colors are not in the catalog.
+        const badFrame: AvatarConfig = {frameColor:"unknown"}
+        // @ts-expect-error All 14 original fields are required for an exact code.
         encodeAvatar({topType: "NoHair"})
         const tone: SkinColor = options.skinColor[0]
         const swatch: string = colors.skinColor[tone]

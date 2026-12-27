@@ -9,7 +9,12 @@ for (const format of ["svg", "png"]) {
     assert.equal(response.status, 200, query)
     return Buffer.from(await response.arrayBuffer())
   }
-  for (const code of ["K14RWVZ563E53", "K2D35BMXCETA6", "K3F3MYNNKARAB"]) {
+  for (const code of [
+    "K14RWVZ563E53",
+    "K2D35BMXCETA6",
+    "K3F3MYNNKARAB",
+    "K41DB0V7PJD9KJ3",
+  ]) {
     const config = decodeAvatar(code)
     assert.ok(config)
     const expanded = new URLSearchParams(config)

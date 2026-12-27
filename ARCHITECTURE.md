@@ -35,3 +35,15 @@ The build encodes eligible decimal tokens in long SVG paths using base 36 and ve
 The ESM lazy registry generates literal import functions in the same order as the catalog. React.lazy and preloadAvatar use those functions and the browser module cache. Preloading selects the upstream fallback for omitted or invalid models and skips hidden graphics, glasses and facial hair. The synchronous and catalog entries do not expose preloadAvatar.
 
 The editor reserves thumbnail dimensions in the grid, observes visibility with a 120 px vertical margin and defers thumbnail updates while keeping selection state, export and the large portrait current. The website and image API continue to render synchronously from the full local catalog.
+
+## 1.7.0 optional details
+
+The web and npm catalogs append the choices from lib/details.json. Seeds sample only the original pool. The shared nose slot retains the upstream drawing by default and includes the small optional cheek marks. Accessory layers receive a validated frame paint while keeping their lenses. No extra dynamic imports are required.
+
+K4 uses the ten K3 body digits with two preceding base-32 digits for the zero-based detail index ((nose * 3 + freckles) * 8 + frame). The check digit includes all twelve digits and the format offset. Decode each segment separately to avoid integer overflow. An all-default extension must use the earliest K1, K2 or K3 format.
+
+## 1.8.0 photo matching
+
+lib/ai.ts is shared by the editor and an isolated ESM/CommonJS package entry using the existing catalog. Only validated catalog settings reach the renderer. The assistant uses expanded links while the parser calculates the canonical code locally. Applying a suggestion uses the editor history.
+
+npm run renderer builds the library and static SVG renderer, then renderer/reference.js uses Resvg and the installed Geist font to generate public/ai. Static builds and dev startup rerun the generator. /ai/reference lists the catalog with matching PNGs, /ai offers the prompt and local preview, and public/llms.txt links to stable resources. When changing a dependent layer, check its sample context and crop, update matching rules, run tests/ai.mjs and inspect the generated sheet.

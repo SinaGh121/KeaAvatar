@@ -1,9 +1,9 @@
 // KeaAvatar contributors, MIT
 import * as React from "react"
 
-export default function Aviator() {
+export default function Aviator({ frame }) {
   return (
-    <g stroke="#453D35" strokeWidth="3" strokeLinejoin="round" fill="none">
+    <g stroke={frame ?? "#453D35"} strokeWidth="3" strokeLinejoin="round" fill="none">
       <path d="M66 103H79M185 103H198M111 96H153M126 107Q132 102 138 107" />
       <path
         fill="#283746"

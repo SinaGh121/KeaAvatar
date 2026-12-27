@@ -15,3 +15,5 @@ await build({
     js: "/*! Avataaars by Pablo Stanley and Fang-Pen Lin. MIT notices in /licenses/ */",
   },
 })
+
+await import("./reference.js")

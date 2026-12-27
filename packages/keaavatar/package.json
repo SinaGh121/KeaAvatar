@@ -1,6 +1,6 @@
 {
   "name": "keaavatar",
-  "version": "1.6.0",
+  "version": "1.8.0",
   "scripts": {
     "prepack": "cd ../../renderer && node package-build.js"
   },
@@ -41,6 +41,17 @@
     "./lazy": {
       "types": "./dist/lazy.d.mts",
       "import": "./dist/lazy.mjs"
+    },
+    "./ai": {
+      "import": {
+        "types": "./dist/ai.d.mts",
+        "default": "./dist/ai.mjs"
+      },
+      "require": {
+        "types": "./dist/ai.d.cts",
+        "default": "./dist/ai.cjs"
+      },
+      "default": "./dist/ai.mjs"
     }
   },
   "files": [
@@ -62,7 +73,12 @@
     "dist/components.mjs",
     "dist/lazy.mjs",
     "dist/lazy.d.mts",
-    "dist/art-*.mjs"
+    "dist/art-*.mjs",
+    "dist/ai.mjs",
+    "dist/ai.cjs",
+    "dist/ai.d.mts",
+    "dist/ai.d.cts",
+    "dist/ai.d.ts"
   ],
   "peerDependencies": {
     "react": "^17.0.0 || ^18.0.0 || ^19.0.0"

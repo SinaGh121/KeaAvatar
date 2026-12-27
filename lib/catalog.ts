@@ -1,7 +1,26 @@
-import { options as originalPool, colors } from "./options.json"
+import { options as originalPool, colors as baseColors } from "./options.json"
 import additions from "./originals.json"
 import pieceTypes from "../packages/keaavatar/pieces.json"
-const options = { ...originalPool }
+import details from "./details.json"
+const options = { ...originalPool, ...details }
+const colors = {
+  ...baseColors,
+  frameColor: {
+    Original: "#252C2F",
+    Black: "#151619",
+    Walnut: "#754635",
+    Gold: "#CB9137",
+    Silver: "#C2CAD1",
+    Red: "#B33141",
+    Navy: "#224577",
+    Violet: "#764BA2",
+  },
+}
+const defaults = {
+  noseType: "Default",
+  frecklesType: "Blank",
+  frameColor: "Original",
+}
 for (const key of Object.keys(additions) as (keyof typeof additions)[])
   options[key] = [...originalPool[key], ...additions[key]]
 
@@ -30,6 +49,7 @@ function makePresets() {
     eyebrowType: "DefaultNatural",
     mouthType: "Smile",
     skinColor: "Light",
+    ...defaults,
   }
 
   const presets = {
@@ -101,8 +121,9 @@ export function generateAvatar(
 ): Avatar {
   const random = seed === undefined ? Math.random : seededRandom(seed)
   const result = { ...presets["classic-v1"] }
-  for (const key of Object.keys(options) as Part[]) {
-    const values = seed === undefined ? options[key] : originalPool[key]
+  const pool: Partial<typeof options> = seed === undefined ? options : originalPool
+  for (const key of Object.keys(pool) as Part[]) {
+    const values = pool[key]!
     result[key] = values[Math.floor(random() * values.length)]
   }
   if (random() < 0.65) result.facialHairType = "Blank"
@@ -133,16 +154,35 @@ function codeFormats() {
     eyebrowType: 13,
     mouthType: 14,
     skinColor: 7,
-  } satisfies Record<Part, number>
+  } satisfies Record<keyof typeof originalPool, number>
   // K2 reserves four bits for facial hair and still fits ten digits.
   const v2 = { ...v1, facialHairType: 16 }
   const v3 = { ...v2, eyebrowType: 14, mouthType: 15 }
-  return { formats: [v1, v2, v3], fields: Object.keys(v1) as Part[] }
+  return {
+    formats: [v1, v2, v3],
+    fields: Object.keys(v1) as (keyof typeof v1)[],
+  }
 }
 const wire = /* @__PURE__ */ codeFormats()
 const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
-export function encodeAvatar(avatar: Avatar): string {
+// K4 keeps the ten K3 digits intact. Two extra digits store the optional
+// details separately so the full portrait never exceeds safe integer precision.
+const extras = Object.keys(defaults) as (keyof typeof defaults)[]
+const limits = { noseType: 4, frecklesType: 3, frameColor: 8 }
+export function encodeAvatar(
+  avatar: Omit<Avatar, keyof typeof defaults> & Partial<typeof defaults>
+): string {
+  let detail = 0
+  for (const key of extras) {
+    const value = avatar?.[key]
+    const index = options[key].indexOf(
+      value === undefined ? defaults[key] : value
+    )
+    if (index < 0 || index >= limits[key])
+      throw new RangeError("Invalid avatar field " + key)
+    detail = detail * limits[key] + index
+  }
   const { formats, fields } = wire
   const indices = fields.map((part) => {
     const index = options[part].indexOf(avatar?.[part])
@@ -150,15 +190,18 @@ export function encodeAvatar(avatar: Avatar): string {
     return index
   })
   // Preserve existing codes by choosing the earliest compatible format.
-  const version = formats.findIndex((limits) =>
-    fields.every((part, i) => indices[i] < limits[part])
-  )
+  const version = detail
+    ? 3
+    : formats.findIndex((limits) =>
+        fields.every((part, i) => indices[i] < limits[part])
+      )
   if (version < 0) throw new RangeError("Unsupported avatar selection")
-  const bounds = formats[version]
+  const bounds = formats[Math.min(version, 2)]
   let number = fields.reduce((n, part, i) => n * bounds[part] + indices[i], 0)
   let digits = ""
   let check = 0
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < (detail ? 12 : 10); i++) {
+    if (i === 10) number = detail
     const digit = number % 32
     digits = alphabet[digit] + digits
     check = (check * 3 + digit) % 32
@@ -170,16 +213,28 @@ export function encodeAvatar(avatar: Avatar): string {
 export function decodeAvatar(code: string): Avatar | null {
   if (typeof code !== "string") return null
   const text = code.trim()
-  if (!/^K[123][a-z0-9]{11}$/i.test(text)) return null
+  if (!/^K(?:[123][a-z0-9]{11}|4[a-z0-9]{13})$/i.test(text)) return null
   const normalized = text.toUpperCase()
-  const bounds = wire.formats[Number(normalized[1]) - 1]
+  const version = Number(normalized[1])
+  const bounds = wire.formats[Math.min(version, 3) - 1]
+  const avatar = { ...presets["classic-v1"] }
+  if (version === 4) {
+    const hi = alphabet.indexOf(normalized[2])
+    const lo = alphabet.indexOf(normalized[3])
+    if (hi < 0 || lo < 0) return null
+    let detail = hi * 32 + lo
+    for (const key of [...extras].reverse()) {
+      avatar[key] = options[key][detail % limits[key]]
+      detail = Math.floor(detail / limits[key])
+    }
+    if (detail) return null
+  }
   let number = 0
-  for (const char of normalized.slice(2, 12)) {
+  for (const char of normalized.slice(-11, -1)) {
     const digit = alphabet.indexOf(char)
     if (digit < 0) return null
     number = number * 32 + digit
   }
-  const avatar = { ...presets["classic-v1"] }
   for (const part of wire.fields.slice().reverse()) {
     const value = options[part][number % bounds[part]]
     if (!value) return null

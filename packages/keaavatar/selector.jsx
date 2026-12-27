@@ -68,9 +68,17 @@ export function createLayer(key, fallback) {
   const names = options[key]
   const values = names.join(",")
   return function Layer(props) {
-    const { layers } = React.useContext(Settings)
+    const { layers, data } = React.useContext(Settings)
     const value = useSelection(key, fallback, values)
     const Component = layers[key][names.includes(value) ? value : fallback]
+    if (key === "accessoriesType") {
+      const color = data.frameColor
+      const frame =
+        color !== "Original" && options.frameColor.includes(color)
+          ? colors.frameColor[color]
+          : undefined
+      return <Component {...props} frame={frame} />
+    }
     return <Component {...props} />
   }
 }

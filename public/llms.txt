@@ -1,0 +1,12 @@
+# KeaAvatar
+
+> Create a stylized avatar from visible features using the current catalog. KeaAvatar does not process photos. Use a photo only with permission.
+
+- [Photo matching guide](https://avatar.keacore.com/ai/guide.md)
+- [Options, colors and defaults](https://avatar.keacore.com/ai/catalog.json)
+- [Visual reference](https://avatar.keacore.com/ai/reference)
+- [Offline reference sheet](https://avatar.keacore.com/ai/reference.png)
+- [Editor](https://avatar.keacore.com/)
+- [Developer documentation](https://avatar.keacore.com/docs)
+
+Use exact catalog values. Return JSON and an expanded editor link. Generate short codes with keaavatar/ai or the editor.
