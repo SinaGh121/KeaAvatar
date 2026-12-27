@@ -163,3 +163,7 @@ Compared both portraits using identical settings for the other 12 fields. Verifi
 ## 1.5.0 release preparation
 
 Updated packages/keaavatar/package.json, CHANGELOG.md, README.md and app/docs/page.tsx for version 1.5.0. Verified the release archive matches the tested SHA-512 digest. React 17-19, lint, type checks, production export and local SVG and PNG comparisons passed for K1, K2 and K3. The 1.4.0 npm stage was still pending at preparation time.
+
+## Get code dialog overflow
+
+Constrained the grid track in components/embed.tsx and wrapped long snippets without changing copied text. Added regression coverage in tests/editor.spec.ts. Verified all four tabs in Chrome at 320 and 1440 CSS pixels in light and dark modes. No horizontal overflow. Escape returned focus to the trigger. All 12 browser tests, renderer comparisons, lint, type checks and production build passed.

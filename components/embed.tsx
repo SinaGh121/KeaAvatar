@@ -56,7 +56,7 @@ export function Embed({ avatar }: { avatar: Avatar }) {
         <CodeXml data-icon="inline-start" />
         Get code
       </DialogTrigger>
-      <DialogContent className="max-h-[90svh] overflow-y-auto">
+      <DialogContent className="max-h-[90svh] grid-cols-1 overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Use your avatar</DialogTitle>
           <DialogDescription>
@@ -120,7 +120,7 @@ export function Embed({ avatar }: { avatar: Avatar }) {
                   readOnly
                   value={text}
                   onFocus={(e) => e.target.select()}
-                  className="max-h-60 font-mono"
+                  className="max-h-60 font-mono wrap-anywhere"
                 />
               </Field>
               <Button onClick={() => copy(text)}>

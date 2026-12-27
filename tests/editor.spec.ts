@@ -62,6 +62,31 @@ test("mobile layout and theme persistence", async ({ page }) => {
     }
   }
 })
+test("long embed snippets keep all tabs and copy controls inside the dialog", async ({
+  page,
+}) => {
+  await page.goto("/?code=K3F3MYNNKARAB&avatarStyle=Transparent")
+  const trigger = page.getByRole("button", { name: "Get code" })
+  const dialog = page.getByRole("dialog")
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    await trigger.click()
+    for (const name of ["HTML", "React", "SVG", "PNG"]) {
+      await dialog.getByRole("tab", { name, exact: true }).click()
+      await expect(
+        dialog.getByRole("button", { name: "Copy " + name, exact: true })
+      ).toBeVisible()
+      for (const element of [dialog, dialog.locator("textarea:visible")]) {
+        expect(
+          await element.evaluate((el) => el.scrollWidth - el.clientWidth)
+        ).toBeLessThanOrEqual(1)
+      }
+    }
+    await page.keyboard.press("Escape")
+    await expect(trigger).toBeFocused()
+  }
+})
+
 test("legacy defaults and embed snippets", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await page.goto("/?topType=WinterHat2")
