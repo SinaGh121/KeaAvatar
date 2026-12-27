@@ -86,9 +86,9 @@ function UsageGuide() {
           </div>
         </dl>
         <DialogFooter>
-          <Link href="/docs" className={buttonVariants()}>
+          <a href="/docs" className={buttonVariants()}>
             View documentation
-          </Link>
+          </a>
         </DialogFooter>
       </DialogContent>
     </Dialog>

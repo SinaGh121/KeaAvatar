@@ -135,3 +135,7 @@ Verified 10,000 random round trips, packed package consumers on React 17-19, bro
 ## 1.4.0 release preparation
 
 Verified the tested archive digest and staged keaavatar@1.4.0 for npm approval. The production 1.3.0 and local 1.4.0 SVG responses matched for the same expanded Swept Back URL. All 11 site tests, lint, type checks, production export and the docs-to-editor navigation check passed.
+
+## Production documentation navigation
+
+Published GitHub release v1.4.0 and verified the image API on avatar.keacore.com. A production navigation requested an unavailable static route segment before falling back to HTML. Changed components/site-shell.tsx to navigate directly to /docs. Lint, type checks, build and both documentation tests passed.
