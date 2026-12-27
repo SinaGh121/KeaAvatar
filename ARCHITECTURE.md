@@ -47,3 +47,7 @@ K4 uses the ten K3 body digits with two preceding base-32 digits for the zero-ba
 lib/ai.ts is shared by the editor and an isolated ESM/CommonJS package entry using the existing catalog. Only validated catalog settings reach the renderer. The assistant uses expanded links while the parser calculates the canonical code locally. Applying a suggestion uses the editor history.
 
 npm run renderer builds the library and static SVG renderer, then renderer/reference.js uses Resvg and the installed Geist font to generate public/ai. Static builds and dev startup rerun the generator. /ai/reference lists the catalog with matching PNGs, /ai offers the prompt and local preview, and public/llms.txt links to stable resources. When changing a dependent layer, check its sample context and crop, update matching rules, run tests/ai.mjs and inspect the generated sheet.
+
+## 2.0.0 portrait details
+
+K5 stores the skin tone in the extension. Keep wire radices and retired indices fixed. lib/retired.ts maps former selections to supported values. Validate old codes with their original slots before substitution. The renderer reuses upstream palette geometry with shared catalog swatches.

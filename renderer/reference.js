@@ -47,7 +47,7 @@ const base = {
   clotheType: "ShirtCrewNeck",
   clotheColor: "Blue03",
   eyeType: "Default",
-  mouthType: "ClosedNeutral",
+  mouthType: "Serious",
 }
 const context = {
   hairColor: { topType: "ShortHairShortWaved" },
@@ -59,7 +59,6 @@ const context = {
 const crops = {
   eyeType: "64 50 136 144",
   eyebrowType: "64 38 136 144",
-  noseType: "84 78 96 102",
   frecklesType: "72 66 120 127",
   mouthType: "80 95 104 110",
   accessoriesType: "56 38 152 161",

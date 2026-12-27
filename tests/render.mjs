@@ -58,7 +58,8 @@ for (const [part, models] of Object.entries(additions)) {
             React.createElement(Avatar, { ...selected, idPrefix: "image" })
           )
         )
-        assert.notEqual(svg, renderAvatar(props), name)
+        if (props[part] !== name)
+          assert.notEqual(svg, renderAvatar(props), name)
         assert.doesNotMatch(svg, /undefined|NaN/)
       }
     }
@@ -80,7 +81,6 @@ assert.deepEqual(generateAvatar(0), {
   eyebrowType: "UnibrowNatural",
   mouthType: "Vomit",
   skinColor: "DarkBrown",
-  noseType: "Default",
   frecklesType: "Blank",
   frameColor: "Original",
 })
@@ -110,8 +110,15 @@ assert.equal(
     .update(
       JSON.stringify({
         ...legacyOptions,
+        topType: [
+          ...options.topType.slice(0, 36),
+          "ShortHairBuzzCut",
+          ...options.topType.slice(36),
+        ],
+        eyeType: [...options.eyeType, "Relaxed"],
+        skinColor: options.skinColor.slice(0, 7),
         facialHairType: options.facialHairType.slice(0, 8),
-        eyebrowType: options.eyebrowType.slice(0, 13),
+        eyebrowType: [...options.eyebrowType.slice(0, 12), "OneRaised"],
         mouthType: options.mouthType.slice(0, 14),
       })
     )
@@ -133,13 +140,44 @@ for (const [facialHairType, code] of [
 const neutral = {
   ...decodeAvatar("K2D35BMXCETA6"),
   eyebrowType: "ThickNatural",
-  mouthType: "ClosedNeutral",
+  mouthType: "Serious",
 }
-assert.equal(encodeAvatar(neutral), "K3F3MYNNKARAB")
+assert.equal(encodeAvatar(neutral), "K3F3MYNNKAPSP")
 assert.deepEqual(decodeAvatar("K3F3MYNNKARAB"), neutral)
 assert.equal(decodeAvatar("K2F3MYNNKARAB"), null)
 const classic = presets["classic-v1"]
 assert.equal(encodeAvatar(classic), "K14RWVZ563E53")
+assert.equal(options.eyeType.length, 12)
+assert.ok(!("noseType" in options) && !("faceShape" in options))
+for (const [legacy, current] of [
+  ["K40GW3N4XY51M17", "K408V1XTZYC0J70"],
+  ["K14RWVZ56C4VY", "K14RWVZ55ZPQW"],
+  ["K41DB0V7PJD9KJ3", "K40DB0V7PJD9KJ2"],
+  ["K41DB0V7PJDKN4S", "K40DB0V7PJD59RY"],
+  ["K500P1P944A569NX", "K50091P944A569N8"],
+]) {
+  assert.equal(encodeAvatar(decodeAvatar(legacy)), current)
+  assert.equal(decodeAvatar(legacy.slice(0, -1) + "Z"), null)
+}
+const enhanced = {
+  ...classic,
+  skinColor: "WarmBeige",
+  eyeType: "Default",
+  facialHairType: "StubbleLight",
+}
+assert.equal(encodeAvatar(enhanced), "K50091P944A569N8")
+assert.equal(decodeAvatar("K50091P944A569NZ"), null)
+assert.equal(decodeAvatar("K50341P94872BS3F"), null)
+assert.equal(decodeAvatar("K5ZZZ1P94872BS3F"), null)
+for (const skinColor of options.skinColor) {
+  const portrait = {
+    ...enhanced,
+    skinColor,
+    frameColor: "Red",
+    frecklesType: "Light",
+  }
+  assert.deepEqual(decodeAvatar(encodeAvatar(portrait)), portrait)
+}
 assert.deepEqual(decodeAvatar(" k14rwvz563e53 "), classic)
 for (const [part, values] of Object.entries(options)) {
   for (const name of values) {
@@ -147,7 +185,11 @@ for (const [part, values] of Object.entries(options)) {
     const code = encodeAvatar(data)
     assert.equal(
       code.length,
-      part in details && name !== classic[part] ? 15 : 13
+      additions.skinColor.includes(name)
+        ? 16
+        : part in details && name !== classic[part]
+          ? 15
+          : 13
     )
     assert.deepEqual(decodeAvatar(code), data)
   }
@@ -176,17 +218,16 @@ const legacy = Object.fromEntries(
 )
 assert.equal(encodeAvatar(legacy), "K14RWVZ563E53")
 assert.equal(renderAvatar(legacy), renderAvatar(classic))
-for (const noseType of options.noseType)
-  for (const frecklesType of options.frecklesType)
-    for (const frameColor of options.frameColor) {
-      const data = { ...neutral, noseType, frecklesType, frameColor }
-      const code = encodeAvatar(data)
-      assert.deepEqual(decodeAvatar(code.toLowerCase()), data)
-      assert.equal(
-        decodeAvatar(code.slice(0, -1) + (code.endsWith("A") ? "B" : "A")),
-        null
-      )
-    }
+for (const frecklesType of options.frecklesType)
+  for (const frameColor of options.frameColor) {
+    const data = { ...neutral, frecklesType, frameColor }
+    const code = encodeAvatar(data)
+    assert.deepEqual(decodeAvatar(code.toLowerCase()), data)
+    assert.equal(
+      decodeAvatar(code.slice(0, -1) + (code.endsWith("A") ? "B" : "A")),
+      null
+    )
+  }
 for (const part of Object.keys(details))
   assert.throws(
     () => encodeAvatar({ ...classic, [part]: "invalid" }),
@@ -212,9 +253,8 @@ for (const skinColor of options.skinColor)
   for (const avatarStyle of options.avatarStyle) {
     const portrait = { ...classic, skinColor, avatarStyle }
     const drawings = new Set()
-    for (const noseType of options.noseType)
-      for (const frecklesType of options.frecklesType) {
-        drawings.add(renderAvatar({ ...portrait, noseType, frecklesType }))
-      }
-    assert.equal(drawings.size, 12)
+    for (const frecklesType of options.frecklesType) {
+      drawings.add(renderAvatar({ ...portrait, frecklesType }))
+    }
+    assert.equal(drawings.size, 2)
   }

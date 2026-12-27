@@ -107,13 +107,29 @@ function patchArtwork(path, source, onPaint) {
     replace(' maskID="1234"', "")
     replace(' maskID="5678"', "")
   }
-  if (path === "avatar/Skin.tsx" || path === "avatar/clothes/Graphics.tsx") {
+  // The upstream palette repeats the same painted group for every swatch.
+  // Keep the group geometry and resolve its fill from the shared catalog.
+  const palette = {
+    "avatar/Skin.tsx": ["skinColor", "Light"],
+    "avatar/clothes/Colors.tsx": ["clotheColor", "Gray01"],
+    "avatar/top/HairColor.tsx": ["hairColor", "BrownDark"],
+  }[path]
+  if (palette) {
+    const [key, fallback] = palette
+    const group = text
+      .match(/return\s*\(\s*(<g[\s\S]*?<\/g>)\s*\)/)[1]
+      .replaceAll("this.props.maskID", "maskID")
+    return `import * as React from "react"
+      import {useSwatch} from "kea-prefix"
+      export default function Palette({maskID}){
+        const color=useSwatch("${key}","${fallback}")
+        return ${group.replace(/mask=\{[^`]*`[^`]+`\}/, 'mask={maskID ? "url(#"+maskID+")" : undefined}')}
+      }`
+  }
+  if (path === "avatar/clothes/Graphics.tsx") {
     // Keep the original graphics compositing layer for edge antialiasing
     // without referencing the standalone piece's nonexistent mask.
-    const layer =
-      path === "avatar/clothes/Graphics.tsx"
-        ? " opacity={this.props.maskID ? undefined : 0.99999994}"
-        : ""
+    const layer = " opacity={this.props.maskID ? undefined : 0.99999994}"
     replace(
       /mask=\{`url\(#\$\{this.props.maskID\}\)`\}/g,
       "mask={this.props.maskID ? 'url(#' + this.props.maskID + ')' : undefined}" +

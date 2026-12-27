@@ -1,3 +1,4 @@
+import { migrateParams } from "./retired"
 import {
   options,
   presets,
@@ -11,6 +12,7 @@ export const initial: Avatar = { ...presets["classic-v1"] }
 
 export function readAvatar(query: string) {
   const params = new URLSearchParams(query)
+  migrateParams(params)
   const code = params.get("code")
   const decoded = code === null ? null : decodeAvatar(code)
   if (code !== null && !decoded) return null
@@ -30,7 +32,8 @@ export function readAvatar(query: string) {
     !decoded &&
     !selected &&
     seed === null &&
-    (Object.keys(options) as Part[]).some((key) => params.has(key))
+    (params.has("noseType") ||
+      (Object.keys(options) as Part[]).some((key) => params.has(key)))
   ) {
     // Match the generator's selector defaults when an old URL omits inactive fields.
     Object.assign(result, {

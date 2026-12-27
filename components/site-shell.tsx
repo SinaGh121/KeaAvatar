@@ -14,6 +14,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog"
 
+import { version } from "@/packages/keaavatar/package.json"
 import { readAvatar } from "@/lib/config"
 import { encodeAvatar, decodeAvatar } from "@/lib/catalog"
 
@@ -211,9 +212,12 @@ export function SiteShell({
           <Brand core />
           <DeveloperLinks className="flex lg:hidden" />
           <Dialog>
-            <DialogTrigger render={<Button variant="link" />}>
-              Credits & licenses
-            </DialogTrigger>
+            <div className="flex items-center gap-3">
+              <span className="text-muted-foreground">v{version}</span>
+              <DialogTrigger render={<Button variant="link" />}>
+                Credits & licenses
+              </DialogTrigger>
+            </div>
             <ScrollableDialog title="Credits & licenses">
               <DialogDescription>
                 KeaAvatar is an independent editor based on Avataaars.

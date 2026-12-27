@@ -14,6 +14,9 @@ for (const format of ["svg", "png"]) {
     "K2D35BMXCETA6",
     "K3F3MYNNKARAB",
     "K41DB0V7PJD9KJ3",
+    "K40GW3N4XY51M17",
+    "K41DB0V7PJDKN4S",
+    "K50091P944A569N8",
   ]) {
     const config = decodeAvatar(code)
     assert.ok(config)

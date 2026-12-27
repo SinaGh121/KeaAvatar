@@ -1,5 +1,16 @@
 {
-  "noseType": ["Default", "Button", "Rounded", "Angled"],
-  "frecklesType": ["Blank", "Light", "Dense"],
-  "frameColor": ["Original", "Black", "Walnut", "Gold", "Silver", "Red", "Navy", "Violet"]
+  "frecklesType": [
+    "Blank",
+    "Light"
+  ],
+  "frameColor": [
+    "Original",
+    "Black",
+    "Walnut",
+    "Gold",
+    "Silver",
+    "Red",
+    "Navy",
+    "Violet"
+  ]
 }

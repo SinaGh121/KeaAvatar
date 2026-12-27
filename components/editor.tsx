@@ -305,7 +305,6 @@ function Customizer({ start }: { start: Avatar | null }) {
               {picker("eyeType", "Eyes")}
               {picker("eyebrowType", "Eyebrows")}
               {picker("mouthType", "Mouth")}
-              {picker("noseType", "Nose")}
               {picker("frecklesType", "Freckles")}
             </LibraryTab>
             <LibraryTab
@@ -412,13 +411,9 @@ function Picker({
   change: (key: Part, value: string) => void
 }) {
   const [filter, setFilter] = useState("All")
-  const face = [
-    "eyeType",
-    "mouthType",
-    "eyebrowType",
-    "noseType",
-    "frecklesType",
-  ].includes(part)
+  const face = ["eyeType", "mouthType", "eyebrowType", "frecklesType"].includes(
+    part
+  )
   const values =
     part === "topType" && filter !== "All"
       ? options.topType.filter((value) => hairGroup(value) === filter)

@@ -1,7 +1,6 @@
 {
   "topType": [
     "ShortHairLowFade",
-    "ShortHairBuzzCut",
     "ShortHairTaperCurls",
     "LongHairHighPonytail",
     "LongHairDoubleBuns",
@@ -26,14 +25,9 @@
   ],
   "mouthType": [
     "ClosedSmile",
-    "HalfSmile",
-    "ClosedNeutral"
-  ],
-  "eyeType": [
-    "Relaxed"
+    "HalfSmile"
   ],
   "eyebrowType": [
-    "OneRaised",
     "ThickNatural"
   ],
   "facialHairType": [
@@ -41,5 +35,13 @@
     "Goatee",
     "StubbleLight",
     "StubbleHeavy"
+  ],
+  "skinColor": [
+    "Porcelain",
+    "Peach",
+    "WarmBeige",
+    "Honey",
+    "Chestnut",
+    "Espresso"
   ]
 }

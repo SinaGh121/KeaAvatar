@@ -4,6 +4,11 @@ import { readFile } from "node:fs/promises"
 test("edit, restore, share and export", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await page.goto("/?topType=LongHairBob&skinColor=invalid")
+  await expect(page).toHaveTitle("KeaAvatar")
+  const { version } = JSON.parse(
+    await readFile("packages/keaavatar/package.json", "utf8")
+  )
+  await expect(page.getByRole("contentinfo")).toContainText(`v${version}`)
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true })
   await expect(button("Long Hair Bob")).toHaveAttribute("aria-pressed", "true")
@@ -208,8 +213,10 @@ test("new artwork survives edits, reload and export", async ({ page }) => {
     const event = page.waitForEvent("download")
     await page.getByRole("button", { name: "Download " + format }).click()
     const file = await readFile(await (await event).path())
-    if (format === "SVG") expect(file.toString()).toContain("-low-fade")
-    else expect(file.readUInt32BE(16)).toBe(1056)
+    if (format === "SVG") {
+      expect(file.toString()).not.toContain("linearGradient")
+      expect(file.toString()).toContain("M75 98V79")
+    } else expect(file.readUInt32BE(16)).toBe(1056)
   }
 })
 
@@ -223,7 +230,7 @@ test("usage guide keeps the editor state and focus", async ({ page }) => {
   await page.getByRole("tab", { name: "Face" }).click()
   const eyes = page.getByRole("group", { name: "Eyes", exact: true })
   const src = await eyes
-    .getByRole("button", { name: "Relaxed", exact: true })
+    .getByRole("button", { name: "Default", exact: true })
     .locator("img")
     .getAttribute("src")
   expect(decodeURIComponent(src!)).not.toContain("#283746")
@@ -348,15 +355,27 @@ test("optional details survive sharing on mobile and desktop", async ({
         .getByRole("button", { name, exact: true })
         .click()
     await tab("Face")
-    await pick("Nose", "Button")
-    await pick("Freckles", "Dense")
+    await expect(page.getByRole("group", { name: "Nose" })).toHaveCount(0)
+    await expect(
+      page.getByRole("button", { name: "Dense", exact: true })
+    ).toHaveCount(0)
+    await pick("Freckles", "Light")
+    await pick("Freckles", "None")
+    await page.goto("/?code=K14RWVZ563E53&noseType=Button&frecklesType=Dense")
+    await tab("Face")
+    await expect(page.getByRole("group", { name: "Nose" })).toHaveCount(0)
+    await expect(
+      page
+        .getByRole("group", { name: "Freckles" })
+        .getByRole("button", { name: "Light", exact: true })
+    ).toHaveAttribute("aria-pressed", "true")
     await tab("Extras")
     await pick("Frame color", "Red")
     const portrait = page.getByAltText("Your avatar")
     const src = await portrait.getAttribute("src")
     expect(decodeURIComponent(src!)).toContain("#B33141")
     await page.getByRole("button", { name: "Share", exact: true }).click()
-    await expect(page.locator("#share-1")).toHaveValue("K41DB0V7PJD9KJ3")
+    await expect(page.locator("#share-1")).toHaveValue("K40DB0V7PJD9KJ2")
     await page.goto("/?code=K41DB0V7PJD9KJ3")
     await expect(portrait).toHaveAttribute("src", src!)
     await tab("Extras")
@@ -365,6 +384,41 @@ test("optional details survive sharing on mobile and desktop", async ({
     await expect(page.getByRole("group", { name: "Frame color" })).toHaveCount(
       0
     )
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(width)
+  }
+})
+
+test("portrait refinements survive sharing at both widths", async ({
+  page,
+}) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 760 })
+    await page.goto("/?code=K14RWVZ563E53")
+    const pick = (group: string, name: string) =>
+      page
+        .getByRole("group", { name: group, exact: true })
+        .getByRole("button", { name, exact: true })
+        .click()
+    await expect(
+      page.getByRole("group", { name: "Hair highlights" })
+    ).toHaveCount(0)
+    await page.getByRole("tab", { name: "Face" }).click()
+    await pick("Skin tone", "Warm Beige")
+    await expect(page.getByRole("group", { name: "Face shape" })).toHaveCount(0)
+    await expect(
+      page.getByRole("button", { name: "Relaxed", exact: true })
+    ).toHaveCount(0)
+    await pick("Eyes", "Default")
+    await page.getByRole("tab", { name: "Extras" }).click()
+    await pick("Facial hair", "Stubble Light")
+    const portrait = page.getByAltText("Your avatar")
+    const src = await portrait.getAttribute("src")
+    await page.getByRole("button", { name: "Share", exact: true }).click()
+    await expect(page.locator("#share-1")).toHaveValue("K50091P944A569N8")
+    await page.goto("/?code=K50091P944A569N8")
+    await expect(portrait).toHaveAttribute("src", src!)
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth)
     ).toBeLessThanOrEqual(width)

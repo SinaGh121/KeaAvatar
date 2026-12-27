@@ -19,11 +19,7 @@ export default function VarsityJacket() {
         strokeWidth="3"
         d="M103 194C110 220 154 220 161 194"
       />
-      <path
-        fill="#FFF"
-        d="M158 230H166V240L175 230H185L173 243L185 258H175L166 246V258H158Z"
-      />
-      {[229, 248, 267].map((y) => (
+      {[235, 260].map((y) => (
         <circle key={y} fill="#DDD" cx="132" cy={y} r="3" />
       ))}
     </Garment>

@@ -101,7 +101,7 @@ test("avatar codes round trip with undo, overrides and copy", async ({
   await page.keyboard.press("Escape")
   await page.goto("/?code=K3F3MYNNKARAB")
   await page.getByRole("tab", { name: "Face" }).click()
-  for (const name of ["Thick Natural", "Closed Neutral"])
+  for (const name of ["Thick Natural", "Serious"])
     await expect(button(name)).toHaveAttribute("aria-pressed", "true")
   await page.goto("/?code=wrong")
   await expect(

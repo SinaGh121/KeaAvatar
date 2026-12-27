@@ -20,6 +20,14 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 Keep the editor static and client-side. Preserve the original option keys, artwork, viewBox and public license files. Keep React 17 inside renderer only.
 
+## Avatar design direction
+
+Keep KeaAvatar visually consistent with the original Avataaars artwork. Aim for a recognizable, minimal illustration even when matching a photo. Use simple silhouettes, flat colors and a few expressive shapes. Prioritize distinct hairstyles, outfits, glasses, facial hair and expressions.
+
+Keep the original face outline, nose and eye set. Avoid realistic eye anatomy, individual gray strands, fine textures and near-duplicate options. Apply the same restraint to AI suggestions and editor controls. Revisit these decisions only when the user explicitly changes direction.
+
+Before adding artwork to the catalog, compare it with the closest existing options on the same portrait at full size, 64 px and 32 px. Change one feature at a time. If the difference disappears at profile size or adds clutter, leave it out. Keep experiments separate from shipped options. Check existing codes and links before retiring any option and flag breaking API changes before release.
+
 Use the official shadcn CLI and examples. The baseline is Base UI, base-nova, neutral, Geist, default radius, Tailwind 4, Lucide and the @/ alias. Retain the theme provider and verify both modes.
 
 Run npm run lint, npm run typecheck, npm test and npm run build after meaningful changes. Update the project notes with behavior or architecture changes.

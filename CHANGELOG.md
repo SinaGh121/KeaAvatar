@@ -14,6 +14,21 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 2.0.0 - 2026-12-27
+
+- Added six skin tones for a total of 13. The new tones use 16-character K5 codes.
+- Simplified Low Fade, Rimless, Varsity Jacket and Open Overshirt. Updated the editor and photo matching references.
+
+### Breaking changes and migration
+
+Remove `noseType` from React props. The original Avataaars nose is now used throughout. Update direct props using these replacements. Older codes (K1 through K4), links and pasted configurations apply them automatically.
+
+- `ShortHairBuzzCut` becomes `ShortHairTheCaesar`
+- `Relaxed` becomes `Default`
+- `OneRaised` becomes `UpDownNatural`
+- `ClosedNeutral` becomes `Serious`
+- Dense freckles become light freckles.
+
 ## 1.8.0 - 2026-12-27
 
 - Added local photo matching with an external assistant, copyable prompts, an offline reference sheet, preview and undo. Share also accepts JSON.

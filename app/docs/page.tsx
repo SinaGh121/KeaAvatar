@@ -175,7 +175,7 @@ const prompt = getAvatarPrompt()
 const choices = getAvatarCatalog().options
 
 // Replace this sample with the assistant's reply.
-const result = parseAvatarResponse('{"topType":"LongHairSweptBack","noseType":"Button"}')
+const result = parseAvatarResponse('{"topType":"LongHairSweptBack"}')
 if (result) console.log(result.avatar, result.code, result.url)`}
             />
             <p>
@@ -187,9 +187,10 @@ if (result) console.log(result.avatar, result.code, result.url)`}
           </Section>
           <Section id="avatar-codes">
             <p>
-              Save an edited portrait as a 13 or 15 character code. It stores
-              all 17 choices, including hidden colors. No account or lookup
-              service is required. Anyone with the code can read those choices.
+              Save an edited portrait as a code of 13, 15 or 16 characters. It
+              stores all 16 choices, including hidden colors. No account or
+              lookup service is required. Anyone with the code can read those
+              choices.
             </p>
             <p>
               In the editor, choose <strong>Share</strong> to copy the code, a
@@ -202,18 +203,35 @@ if (result) console.log(result.avatar, result.code, result.url)`}
               Use <code>encodeAvatar</code> with a complete portrait. An
               incomplete or invalid choice throws a RangeError.{" "}
               <code>decodeAvatar</code> returns null for an invalid or
-              unsupported code. K1, K2 and K3 stay unchanged. Choose Nose or
-              Freckles under Face, or select glasses and a Frame color under
-              Extras. Custom details use K4 and require KeaAvatar 1.7.0 or
-              later.
+              unsupported code. K1, K2 and K3 stay unchanged. Choose freckles
+              under Face. Select glasses and a frame color under Extras. Custom
+              details use K4 and require KeaAvatar 1.7.0 or later.
             </p>
             <Snippet
               label="Customize facial details"
               code={`<Avatar accessoriesType="Round" frameColor="Red"
-  noseType="Button" frecklesType="Dense" />`}
+  frecklesType="Light" />`}
             />
             <p>
-              Try <code>K41DB0V7PJD9KJ3</code> in the preview above.
+              Try <code>K40DB0V7PJD9KJ2</code> in the preview above.
+            </p>
+            <p>
+              In 2.0.0, choose six more skin tones under Face. These choices use
+              K5 codes such as <code>K50091P944A569N8</code>. Allow 16
+              characters when storing codes.
+            </p>
+            <Snippet
+              label="Refine a portrait"
+              code={`<Avatar topType="ShortHairShortWaved"
+  skinColor="WarmBeige" eyeType="Default"
+  facialHairType="StubbleLight" />`}
+            />
+            <p>
+              Older codes and links use the original nose and default eyes for
+              retired nose and eye styles. Buzz Cut becomes The Caesar, One
+              Raised becomes Up Down Natural, Closed Neutral becomes Serious and
+              dense freckles become light freckles. Update direct React props to
+              the new values.
             </p>
             <Snippet
               label="Save and restore"

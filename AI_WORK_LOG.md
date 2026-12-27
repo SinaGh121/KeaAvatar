@@ -193,3 +193,7 @@ Added the isolated keaavatar/ai entry, local photo suggestion preview, JSON impo
 ## 1.8.0 release preparation
 
 Combined the unpublished 1.7.0 facial details and 1.8.0 assistant workflow into one release from 1.6.0. Verified the tested archive and staged it under the latest tag for npm approval. The push workflow only runs verification. The Cloudflare Worker and static assets are released separately.
+
+## 2.0.0 portrait details
+
+Removed custom face shapes, noses, Relaxed, Buzz Cut, One Raised, Closed Neutral and dense freckles. Simplified four designs and preserved retired code slots for imports. Updated references, editor, docs and tests. Prepared the major release and migration notes. Shortened the editor title and added the package version to the footer.

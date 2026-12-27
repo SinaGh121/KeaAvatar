@@ -72,11 +72,11 @@ export async function checkLazy({
       { pieceType: "eyes", eyeType: "Wink" },
       {
         ...lib.presets["studio-v1"],
-        noseType: "Angled",
         frecklesType: "Light",
         frameColor: "Gold",
       },
       { ...lib.presets["winter-v1"] },
+      { ...lib.decodeAvatar("K50091P944A569N8") },
       ...Array.from(
         { length: Math.max(...Object.values(additions).map((v) => v.length)) },
         (_, i) =>
@@ -96,12 +96,7 @@ export async function checkLazy({
           .map((file) => file.slice(0, file.lastIndexOf("-")))
           .sort()
         const expected = Object.entries(props)
-          .filter(
-            ([key]) =>
-              key.endsWith("Type") &&
-              key !== "noseType" &&
-              key !== "frecklesType"
-          )
+          .filter(([key]) => key.endsWith("Type") && key !== "frecklesType")
           .map(([key, value]) => "art-" + key + "-" + value)
           .sort()
         assert.deepEqual(paths, expected)

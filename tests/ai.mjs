@@ -12,6 +12,19 @@ import {
   presets,
 } from "../packages/keaavatar/dist/catalog.mjs"
 const catalog = getAvatarCatalog()
+assert.doesNotMatch(getAvatarPrompt(), /noseType|faceShape|Relaxed/)
+assert.ok(getAvatarPrompt().includes("frecklesType=Light"))
+assert.doesNotMatch(getAvatarPrompt(), /hairHighlights|StubbleExtraLight|Oval/)
+assert.doesNotMatch(
+  getAvatarPrompt(),
+  /ShortHairBuzzCut|OneRaised|ClosedNeutral|Dense/
+)
+assert.equal(parse({ frecklesType: "Dense" }).avatar.frecklesType, "Light")
+assert.equal(parse({ eyeType: "Natural" }), null)
+assert.deepEqual(
+  parse({ eyeType: "Relaxed", noseType: "Rounded", faceShape: "Square" }),
+  parse({ eyeType: "Default" })
+)
 assert.deepEqual(catalog.options, options)
 assert.deepEqual(catalog.colors, colors)
 assert.deepEqual(catalog.defaults, presets["classic-v1"])

@@ -1,3 +1,4 @@
+import { migrateParams } from "@/lib/retired"
 import { useState } from "react"
 import { Check, Copy, Share2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -42,6 +43,7 @@ function parseSharedAvatar(input: string) {
   )
     return null
   const params = url.searchParams
+  migrateParams(params)
   const preset = params.get("preset")
   if (preset !== null && !Object.prototype.hasOwnProperty.call(presets, preset))
     return null

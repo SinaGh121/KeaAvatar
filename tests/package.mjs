@@ -200,8 +200,8 @@ try {
         import { encodeAvatar, decodeAvatar, generateAvatar, presets, colors, options, type SkinColor } from "keaavatar/catalog"
         const restored = decodeAvatar(encodeAvatar(generateAvatar(0)))
         const fromCode = restored && <Avatar {...restored} />
-        const details: AvatarConfig = {noseType:"Button", frecklesType:"Light", frameColor:"Gold"}
-        const {noseType, frecklesType, frameColor, ...old} = generateAvatar(0)
+        const details: AvatarConfig = {frecklesType:"Light", frameColor:"Gold"}
+        const {frecklesType, frameColor, ...old} = generateAvatar(0)
         encodeAvatar(old)
         encodeAvatar({...old,...details})
         // @ts-expect-error Unknown frame colors are not in the catalog.

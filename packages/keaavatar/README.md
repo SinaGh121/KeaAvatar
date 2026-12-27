@@ -2,9 +2,28 @@
 
 React components for [KeaAvatar](https://avatar.keacore.com), based on Avataaars 2.0.0. Supports React 17, 18 and 19. Includes ESM, CommonJS and TypeScript declarations.
 
+## Portrait details in 2.0.0
+
+Choose six more `skinColor` values (Porcelain, Peach, WarmBeige, Honey, Chestnut and Espresso) under Face.
+
+These choices work as React props and URL parameters. New selections use 16-character K5 codes such as `K50091P944A569N8`. Use 2.0.0 or later to read K5. Existing K1 through K4 codes remain readable.
+
+### Migrating existing portraits
+
+Remove `noseType` and the experimental `faceShape` from React props. Old links, codes and pasted configurations use the original face and nose and apply the following substitutions. Update direct props before upgrading. Sharing again generates a code for the updated portrait.
+
+| Field | Retired | Replacement |
+| --- | --- | --- |
+| topType | ShortHairBuzzCut | ShortHairTheCaesar |
+| eyebrowType | OneRaised | UpDownNatural |
+| mouthType | ClosedNeutral | Serious |
+| frecklesType | Dense | Light |
+| eyeType | Relaxed | Default |
+
+
 ## Photo matching in 1.8.0
 
-Use [Create from photo](https://avatar.keacore.com/ai) with your own vision assistant. Copy the prompt, attach a photo you have permission to share and optionally include the [labeled reference sheet](https://avatar.keacore.com/ai/reference.png). An assistant without web access can use the embedded catalog and the downloaded sheet. Image handling is subject to that service's policies. KeaAvatar processes the pasted result locally.
+Use [Create from photo](https://avatar.keacore.com/ai) with your own vision assistant. Copy the prompt, attach a photo you have permission to share and optionally include the [labeled reference sheet](https://avatar.keacore.com/ai/reference.png). An assistant without web access can use the embedded catalog and the downloaded sheet. Image handling is subject to that service's policies. KeaAvatar processes the pasted result locally. The prompt recommends light freckles when visible.
 
 The optional `keaavatar/ai` entry supports ESM, CommonJS and TypeScript. It has no model, network or React runtime dependency.
 
@@ -15,7 +34,7 @@ const { options, colors, defaults, version, reference } = getAvatarCatalog()
 const prompt = getAvatarPrompt()
 
 // Substitute the assistant's text for the sample.
-const match = parseAvatarResponse('{"topType":"LongHairSweptBack","noseType":"Button"}')
+const match = parseAvatarResponse('{"topType":"LongHairSweptBack"}')
 if (match) {
   console.log(match.avatar, match.code, match.url)
 }
@@ -27,26 +46,24 @@ In the editor, paste JSON under Share or use Create from photo to preview before
 
 ## Facial details in 1.7.0
 
-Choose **Face** for nose shape and freckles. Under **Extras**, choose glasses to show **Frame color**. The original frame paint and lens shading are preserved by default.
+Choose **Face** to toggle light freckles. Under **Extras**, choose glasses to show **Frame color**. The original frame paint and lens shading are preserved by default.
 
 ```jsx
-<Avatar accessoriesType="Round" frameColor="Red" noseType="Button" frecklesType="Dense" />
+<Avatar accessoriesType="Round" frameColor="Red" frecklesType="Light" />
 ```
 
-- `noseType` accepts `Default`, `Button`, `Rounded` or `Angled`.
-- `frecklesType` accepts `Blank`, `Light` or `Dense`.
+- `frecklesType` accepts `Blank` or `Light`.
 - `frameColor` accepts `Original`, `Black`, `Walnut`, `Gold`, `Silver`, `Red`, `Navy` or `Violet`. Original uses each model's own paint. Hidden frame selections are kept.
 
-Pass these optional fields as props or query parameters. The legacy OptionContext still manages only upstream selectors. Custom details use 15-character K4 codes, for example `K41DB0V7PJD9KJ3`. Allow at least 15 characters in storage. With all three defaults, the same portrait keeps its previous 13-character code.
+Pass these optional fields as props or query parameters. The legacy OptionContext still manages only upstream selectors. Custom details use 15-character K4 codes, for example `K40DB0V7PJD9KJ2`. Allow at least 16 characters in storage. Portraits using supported options retain their existing codes.
 
-The 29 earlier layers and the new facial details are by KeaAvatar contributors under MIT.
+The 25 additional layers and the new facial details are by KeaAvatar contributors under MIT.
 
-- `topType` includes `ShortHairLowFade`, `ShortHairBuzzCut`, `ShortHairTaperCurls`, `LongHairHighPonytail`, `LongHairDoubleBuns`, `LongHairBoxBraids`, `ShortHairCornrows`, `LongHairWaves`, `LongHairSweptBack`
+- `topType` includes `ShortHairLowFade`, `ShortHairTaperCurls`, `LongHairHighPonytail`, `LongHairDoubleBuns`, `LongHairBoxBraids`, `ShortHairCornrows`, `LongHairWaves`, `LongHairSweptBack`
 - `clotheType` includes `DenimJacket`, `Polo`, `Turtleneck`, `VarsityJacket`, `OpenOvershirt`, `Scrubs`
 - `accessoriesType` includes `ThinRectangle`, `CatEye`, `Aviator`, `Rimless`
-- `mouthType` includes `ClosedSmile`, `HalfSmile`, `ClosedNeutral`
-- `eyeType` includes `Relaxed`
-- `eyebrowType` includes `OneRaised`, `ThickNatural`
+- `mouthType` includes `ClosedSmile`, `HalfSmile`
+- `eyebrowType` includes `ThickNatural`
 - `facialHairType` includes `StubbleLight`, `Stubble`, `StubbleHeavy`, `Goatee`
 
 Use `topType="ShortHairLowFade"`, `clotheType="DenimJacket"`, `accessoriesType="ThinRectangle"` and `mouthType="ClosedSmile"` together or separately. Hair and jacket colors use the existing palettes. Unseeded random selections can include these models. Seeds keep the 1.2.1 selection pool unless you explicitly override a field.
@@ -70,7 +87,7 @@ Keep your original Avataaars props, including clotheType, clotheColor and graphi
 
 ## Save an avatar code in 1.4
 
-Use `encodeAvatar` and `decodeAvatar` from either `keaavatar/catalog` or `keaavatar`. Store the resulting 13 or 15 characters in your profile data. The code includes inactive choices as well as visible layers. Anyone with the code can reconstruct the selection.
+Use `encodeAvatar` and `decodeAvatar` from either `keaavatar/catalog` or `keaavatar`. Store the resulting 13, 15 or 16 characters in your profile data. The code includes inactive choices as well as visible layers. Anyone with the code can reconstruct the selection.
 
 ```tsx
 import Avatar from "keaavatar"
@@ -84,7 +101,7 @@ export function Profile() {
 }
 ```
 
-Encoding requires all 14 original choices and validates any optional details and throws RangeError otherwise. Decoding ignores case and surrounding whitespace and returns null for an invalid or unknown code. Without custom details, ThickNatural or ClosedNeutral selects K3. Other portraits with StubbleLight or StubbleHeavy use K2. Earlier choices still produce K1 codes. All formats include a check character for common typing errors. Seeds reproduce a generated starting point. Codes also preserve subsequent edits.
+Encoding requires all 14 original choices and validates any optional details and throws RangeError otherwise. Decoding ignores case and surrounding whitespace and returns null for an invalid or unknown code. Without custom details, ThickNatural selects K3. Other portraits with StubbleLight or StubbleHeavy use K2. Earlier choices still produce K1 codes. All formats include a check character for common typing errors. Seeds reproduce a generated starting point. Codes also preserve subsequent edits.
 
 Append `?code=K16KBNQDB2W5B` to the editor, SVG or PNG endpoint. Explicit fields override the decoded values. A code takes priority over a preset or seed. Invalid codes produce HTTP 400 on the image endpoints.
 

@@ -6,11 +6,30 @@ Independent browser-based editor for Avataaars. Customize a portrait, share a li
 
 Open `/docs` on a running site for interactive examples. Use **How to use** in the editor to find them.
 
-Use **Share** to copy a short link, avatar code or image URL, or reopen a code or link. **Full link** includes all 17 settings. Example routes for the same classic portrait are `/?code=K14RWVZ563E53`, `/api/svg?code=K14RWVZ563E53` and `/api/png?code=K14RWVZ563E53`. The two image endpoints require the Worker. For local testing, serve the export with Wrangler.
+Use **Share** to copy a short link, avatar code or image URL, or reopen a code or link. **Full link** includes all 16 settings. Example routes for the same classic portrait are `/?code=K14RWVZ563E53`, `/api/svg?code=K14RWVZ563E53` and `/api/png?code=K14RWVZ563E53`. The two image endpoints require the Worker. For local testing, serve the export with Wrangler.
+
+## Portrait details in 2.0.0
+
+Choose six more `skinColor` values (Porcelain, Peach, WarmBeige, Honey, Chestnut and Espresso) under Face.
+
+These choices work as React props and URL parameters. New selections use 16-character K5 codes such as `K50091P944A569N8`. Use 2.0.0 or later to read K5. Existing K1 through K4 codes remain readable.
+
+### Migrating existing portraits
+
+Remove `noseType` and the experimental `faceShape` from React props. Old links, codes and pasted configurations use the original face and nose and apply the following substitutions. Update direct props before upgrading. Sharing again generates a code for the updated portrait.
+
+| Field | Retired | Replacement |
+| --- | --- | --- |
+| topType | ShortHairBuzzCut | ShortHairTheCaesar |
+| eyebrowType | OneRaised | UpDownNatural |
+| mouthType | ClosedNeutral | Serious |
+| frecklesType | Dense | Light |
+| eyeType | Relaxed | Default |
+
 
 ## Photo matching in 1.8.0
 
-Use [Create from photo](https://avatar.keacore.com/ai) with your own vision assistant. Copy the prompt, attach a photo you have permission to share and optionally include the [labeled reference sheet](https://avatar.keacore.com/ai/reference.png). An assistant without web access can use the embedded catalog and the downloaded sheet. Image handling is subject to that service's policies. KeaAvatar processes the pasted result locally.
+Use [Create from photo](https://avatar.keacore.com/ai) with your own vision assistant. Copy the prompt, attach a photo you have permission to share and optionally include the [labeled reference sheet](https://avatar.keacore.com/ai/reference.png). An assistant without web access can use the embedded catalog and the downloaded sheet. Image handling is subject to that service's policies. KeaAvatar processes the pasted result locally. The prompt recommends light freckles when visible.
 
 The optional `keaavatar/ai` entry supports ESM, CommonJS and TypeScript. It has no model, network or React runtime dependency.
 
@@ -21,7 +40,7 @@ const { options, colors, defaults, version, reference } = getAvatarCatalog()
 const prompt = getAvatarPrompt()
 
 // Substitute the assistant's text for the sample.
-const match = parseAvatarResponse('{"topType":"LongHairSweptBack","noseType":"Button"}')
+const match = parseAvatarResponse('{"topType":"LongHairSweptBack"}')
 if (match) {
   console.log(match.avatar, match.code, match.url)
 }
@@ -33,17 +52,16 @@ In the editor, paste JSON under Share or use Create from photo to preview before
 
 ## Facial details in 1.7.0
 
-Choose **Face** for nose shape and freckles. Under **Extras**, choose glasses to show **Frame color**. The original frame paint and lens shading are preserved by default.
+Choose **Face** to toggle light freckles. Under **Extras**, choose glasses to show **Frame color**. The original frame paint and lens shading are preserved by default.
 
 ```jsx
-<Avatar accessoriesType="Round" frameColor="Red" noseType="Button" frecklesType="Dense" />
+<Avatar accessoriesType="Round" frameColor="Red" frecklesType="Light" />
 ```
 
-- `noseType` accepts `Default`, `Button`, `Rounded` or `Angled`.
-- `frecklesType` accepts `Blank`, `Light` or `Dense`.
+- `frecklesType` accepts `Blank` or `Light`.
 - `frameColor` accepts `Original`, `Black`, `Walnut`, `Gold`, `Silver`, `Red`, `Navy` or `Violet`. Original uses each model's own paint. Hidden frame selections are kept.
 
-Pass these optional fields as props or query parameters. The legacy OptionContext still manages only upstream selectors. Custom details use 15-character K4 codes, for example `K41DB0V7PJD9KJ3`. Allow at least 15 characters in storage. With all three defaults, the same portrait keeps its previous 13-character code.
+Pass these optional fields as props or query parameters. The legacy OptionContext still manages only upstream selectors. Custom details use 15-character K4 codes, for example `K40DB0V7PJD9KJ2`. Allow at least 16 characters in storage. Portraits using supported options retain their existing codes.
 
 ## Migrate from Avataaars
 
@@ -117,7 +135,7 @@ The synchronous entry preserves all artwork and public IDs. Long SVG paths are s
 
 ## 1.5.0 artwork and codes
 
-Try [light stubble, thick natural brows and a neutral mouth](https://avatar.keacore.com/?code=K3F3MYNNKARAB). The catalog also includes heavy stubble. The Polo collar now follows the neckline. Existing K1 codes still work. Use 1.5.0 or later to decode K2 and K3.
+Try [light stubble, thick natural brows and a serious mouth](https://avatar.keacore.com/?code=K3F3MYNNKAPSP). The catalog also includes heavy stubble. The Polo collar now follows the neckline. Existing K1 codes still work. Use 1.5.0 or later to decode K2 and K3.
 
 ## 1.3.0 artwork
 
