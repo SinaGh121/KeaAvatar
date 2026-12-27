@@ -62,3 +62,40 @@ test("mobile layout and theme persistence", async ({ page }) => {
     }
   }
 })
+test("legacy defaults and embed snippets", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/?topType=WinterHat2")
+  await expect(page.getByRole("button", { name: "Blue 01" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  )
+  await page.getByRole("button", { name: "Get code" }).click()
+  const dialog = page.getByRole("dialog")
+  for (const key of ["HTML", "React", "SVG", "PNG"]) {
+    await dialog.getByRole("tab", { name: key }).click()
+    const value = await dialog.getByRole("textbox").inputValue()
+    expect(value).toContain("WinterHat2")
+    expect(value).toContain("BlazerShirt")
+    await dialog.getByRole("button", { name: "Copy " + key }).click()
+    await expect
+      .poll(async () =>
+        (await page.evaluate(() => navigator.clipboard.readText())).replaceAll(
+          "\r\n",
+          "\n"
+        )
+      )
+      .toBe(value)
+  }
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Credits & licenses" }).click()
+  await expect(page.getByRole("dialog")).toContainText("Pablo Stanley")
+})
+test("legacy standalone render mode", async ({ page }) => {
+  await page.goto("/?__render__=1&topType=LongHairBob")
+  await page.waitForFunction(() => Reflect.get(window, "prerenderReady"))
+  await expect(page.locator("main svg")).toHaveAttribute(
+    "viewBox",
+    "0 0 264 280"
+  )
+  await expect(page.locator("header")).toBeHidden()
+})

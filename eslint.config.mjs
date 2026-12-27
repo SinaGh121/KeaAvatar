@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    ".wrangler/**",
+    "packages/keaavatar/dist/**",
     "lib/render.js",
     "build/**",
     "next-env.d.ts",

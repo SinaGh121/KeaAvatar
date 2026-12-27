@@ -1,12 +1,54 @@
 # KeaAvatar
 
-Independent browser-based editor for Avataaars. Customize a portrait, share a link or download a PNG or SVG. All rendering runs locally.
+Independent browser-based editor for Avataaars. Customize a portrait, share a link or download a PNG or SVG. Editor previews and downloads run in your browser. The optional image API renders on Cloudflare Workers.
+
+## Migrate from Avataaars
+
+- **Editor**. Replace the getavataaars.com origin with https://avatar.keacore.com and keep the query string. With recognized options, missing values use the generator defaults. Opening the site without options shows the KeaAvatar starter portrait.
+- **Standalone renderer**. Keep the original [render-only flag](https://avatar.keacore.com/?__render__=1&topType=LongHairBob). Screenshot clients can wait for window.prerenderReady.
+- **HTML**. Replace https://avataaars.io/ with https://avatar.keacore.com/api/svg and keep the parameters. Use [Get code](https://avatar.keacore.com/) to copy HTML, JSX or image URLs.
+- **React**. Install the package below and change the module specifier from avataaars to keaavatar. Keep the original prop names and casing.
+
+## React
+
+```sh
+npm install https://github.com/SinaGh121/KeaAvatar/releases/download/v1.0.0/keaavatar-1.0.0.tgz
+```
+
+```jsx
+import Avatar, { Piece } from "keaavatar"
+
+export function Profile() {
+  return (
+    <>
+      <Avatar avatarStyle="Circle" topType="LongHairBob" hairColor="Brown" />
+      <Piece pieceType="top" pieceSize="100" topType="LongHairBob" hairColor="Brown" />
+    </>
+  )
+}
+```
+
+For a project with many existing imports, remove the old dependency and install the archive under the previous name with `npm install avataaars@https://github.com/SinaGh121/KeaAvatar/releases/download/v1.0.0/keaavatar-1.0.0.tgz`. Use one renderer per app.
+
+The public entry exports AvatarStyle, Piece, Avatar, Option, OptionContext and allOptions. React 19 removed legacy child context. For custom editors use the named Avatar with an optionContext prop or AvatarProvider.Provider. See the [package notes](packages/keaavatar/README.md). Private deep imports and legacy component instances are outside this compatibility target.
+
+## Image API
+
+[SVG example](https://avatar.keacore.com/api/svg?avatarStyle=Circle&topType=LongHairBob) · [PNG example](https://avatar.keacore.com/api/png?avatarStyle=Transparent&topType=LongHairBob)
+
+```html
+<img src="https://avatar.keacore.com/api/svg?avatarStyle=Circle&amp;topType=LongHairBob" width="264" height="280" alt="Avatar" />
+```
+
+GET or HEAD accepts the original [14 option keys and values](lib/options.json). SVG uses a 264 by 280 viewBox. PNG is 528 by 560. Background transparency is preserved. The editor also offers a 1056 by 1120 download. Image requests send options to the service. Only include public avatar attributes.
 
 ## Development
 
 Use Node.js 22 LTS or later and npm. Run `npm ci` followed by `npm run dev`. The install script installs the locked renderer dependencies and generates the local rendering module. Run `npm run build` to produce the static site in `out/`. Serve the whole directory at the site root, including licenses.
 
 Run `npm run lint`, `npm run typecheck` and `npm test`. Browser tests use installed Google Chrome and port 3198.
+
+Run `npm run package` then `npm pack ./packages/keaavatar` to build the React archive. For local API tests build the site first, start `npx wrangler@4.177.0 dev --local --port 8789`, then run `node tests/api.mjs`.
 
 ## Credits and licenses
 
@@ -15,11 +57,13 @@ Run `npm run lint`, `npm run typecheck` and `npm test`. Browser tests use instal
 - [Original generator](https://getavataaars.com/) and [source](https://github.com/fangpenlin/avataaars-generator) by Fang-Pen Lin. [Full MIT notice](public/licenses/avataaars-generator.txt).
 - [Renderer dependencies](public/licenses/renderer.txt) and [Geist font](public/licenses/geist.txt).
 
+- [Coolicons 5.5.0](https://github.com/krystonschwarze/coolicons/releases/tag/v5.5.0) by Kryston Schwarze, Duotone Round face-wink. [MIT license](public/licenses/coolicons.txt).
+- PNG rendering uses [resvg-wasm](https://github.com/thx/resvg-js) under MPL-2.0.
+
 KeaAvatar is independently maintained. Preserve the original notices when redistributing the project.
+
 ## Publication
 
 [Open KeaAvatar](https://avatar.keacore.com/) or browse the [source](https://github.com/SinaGh121/KeaAvatar). Original KeaAvatar code is available under the [MIT license](LICENSE). The wordmark uses [Sora](public/licenses/sora.txt).
-
-To migrate a complete getavataaars.com editor link, keep its query string and replace the origin with https://avatar.keacore.com. Missing or unknown values use KeaAvatar defaults. The editor URL serves HTML. Download an image to embed it. This repository does not publish an npm component or provide an image endpoint.
 
 Maintainers can build locally and run `npx wrangler@4.177.0 deploy` with the authorized Cloudflare account. Deployment is independent of Git pushes.

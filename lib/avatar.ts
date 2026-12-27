@@ -1,34 +1,9 @@
 import { options } from "./options.json"
 import { renderAvatar, notice } from "./render"
 
-export type Part = keyof typeof options
-export type Avatar = Record<Part, string>
-export const initial: Avatar = {
-  avatarStyle: "Circle",
-  topType: "ShortHairShortWaved",
-  hairColor: "BrownDark",
-  hatColor: "Blue03",
-  accessoriesType: "Round",
-  facialHairType: "Blank",
-  facialHairColor: "BrownDark",
-  clotheType: "Hoodie",
-  clotheColor: "PastelRed",
-  graphicType: "Bear",
-  eyeType: "Happy",
-  eyebrowType: "DefaultNatural",
-  mouthType: "Smile",
-  skinColor: "Light",
-}
-
-export function readAvatar(query: string) {
-  const params = new URLSearchParams(query)
-  const result = { ...initial }
-  for (const key of Object.keys(options) as Part[]) {
-    const value = params.get(key)
-    if (value && options[key].includes(value)) result[key] = value
-  }
-  return result
-}
+import { initial, type Part } from "./config"
+export { initial, readAvatar, type Part, type Avatar } from "./config"
+import type { Avatar } from "./config"
 
 export function randomAvatar(style: string) {
   const result = { ...initial }

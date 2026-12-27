@@ -8,8 +8,15 @@ export const metadata = {
   alternates: { canonical: "/" },
   icons: {
     apple: "/apple-touch-icon.png",
-    icon: [{ url: "/favicon-32.png", sizes: "32x32", type: "image/png" }],
+    icon: [
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
   },
+  openGraph: {
+    images: [{ url: "/share.png", width: 1200, height: 630, alt: "KeaAvatar" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/share.png"] },
   title: "KeaAvatar | Avatar editor",
   description: "Create and download your own Avataaars portrait.",
 }

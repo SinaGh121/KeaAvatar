@@ -1,3 +1,5 @@
 # Project specification
 
 Build a free, independent avatar editor with the original Avataaars appearance. Support the 14 original configuration keys, immediate previews, undo, redo, reset, randomize, shareable URLs, transparent or circular backgrounds and local SVG and PNG downloads. No accounts or backend are required.
+
+Version 1 includes Avataaars migration, a React 17-19 component package, embeddable snippets, standalone rendering and optional public image endpoints. Keep the web editor usable without the API.

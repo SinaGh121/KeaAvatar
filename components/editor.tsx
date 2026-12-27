@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react"
+import { Embed } from "./embed"
+import { renderAvatar } from "@/lib/render"
+import { useEffect, useMemo, useState } from "react"
 import {
   Circle,
   Download,
@@ -49,6 +51,33 @@ function Portrait({ src, alt = "" }: { src: string; alt?: string }) {
 }
 
 export default function Editor() {
+  const params = new URLSearchParams(location.search)
+  if (params.get("__render__") === "1") {
+    if (!params.has("avatarStyle")) params.set("avatarStyle", "Circle")
+    // Only catalog values reach the original SVG renderer.
+    const avatar = readAvatar(params.toString())
+    return <Standalone avatar={avatar} />
+  }
+  return <Customizer />
+}
+
+function Standalone({ avatar }: { avatar: Avatar }) {
+  useEffect(() => {
+    const target = window as Window & { prerenderReady?: boolean }
+    target.prerenderReady = true
+    return () => {
+      delete target.prerenderReady
+    }
+  }, [])
+  return (
+    <div
+      data-standalone
+      dangerouslySetInnerHTML={{ __html: renderAvatar(avatar) }}
+    />
+  )
+}
+
+function Customizer() {
   const [history, setHistory] = useState(() => [readAvatar(location.search)])
   const [index, setIndex] = useState(0)
   const [message, setMessage] = useState("")
@@ -137,7 +166,7 @@ export default function Editor() {
               Transparent
             </ToggleGroupItem>
           </ToggleGroup>
-          <div className="grid w-full grid-cols-2 gap-2">
+          <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2">
             <Button
               variant="outline"
               onClick={() => update(randomAvatar(avatar.avatarStyle))}
@@ -163,6 +192,7 @@ export default function Editor() {
               </Button>
             ))}
           </div>
+          <Embed avatar={avatar} />
           <span role="status" className="empty:hidden">
             {message}
           </span>

@@ -1,6 +1,6 @@
 {
   "name": "keaavatar",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "type": "module",
   "private": true,
   "scripts": {
@@ -11,11 +11,13 @@
     "typecheck": "tsc --noEmit",
     "postinstall": "npm ci --prefix renderer && npm run renderer",
     "renderer": "cd renderer && node build.js",
-    "test": "node tests/render.mjs && playwright test"
+    "test": "npm run package && node tests/render.mjs && node tests/compatibility.mjs && playwright test",
+    "package": "cd renderer && node package-build.js"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@fontsource/sora": "^6.0.1",
+    "@resvg/resvg-wasm": "2.6.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "geist": "^1.10.0",
