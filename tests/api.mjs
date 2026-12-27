@@ -12,7 +12,7 @@ for (const format of ["svg", "png"]) {
   assert.equal(response.headers.get("access-control-allow-origin"), "*")
   if (format === "svg") {
     const body = await response.text()
-    assert.match(body, /Long-Hair/)
+    assert.match(body, /id="kea-id-image-avatar_top_LongHairBob_tsx-path1"/)
     assert.doesNotMatch(body, /id="Circle"/)
   } else {
     const data = Buffer.from(await response.arrayBuffer())

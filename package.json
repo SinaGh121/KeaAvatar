@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "postinstall": "npm ci --prefix renderer && npm run renderer",
     "renderer": "cd renderer && node build.js",
-    "test": "npm run renderer && npm run package && node tests/render.mjs && node tests/compatibility.mjs && node tests/library.mjs && playwright test",
+    "test": "npm run renderer && node tests/render.mjs && node tests/compatibility.mjs && node tests/library.mjs && playwright test",
     "package": "cd renderer && node package-build.js",
     "test:library": "npm run package && node tests/library.mjs --all",
     "test:package": "node tests/package.mjs"

@@ -54,7 +54,8 @@ function Portrait({ src, alt = "" }: { src: string; alt?: string }) {
 export default function Editor() {
   const params = new URLSearchParams(location.search)
   if (params.get("__render__") === "1") {
-    if (!params.has("avatarStyle")) params.set("avatarStyle", "Circle")
+    if (!params.has("avatarStyle") && !params.has("seed"))
+      params.set("avatarStyle", "Circle")
     // Only catalog values reach the original SVG renderer.
     const avatar = readAvatar(params.toString())
     return <Standalone avatar={avatar} />

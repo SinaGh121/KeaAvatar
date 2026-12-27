@@ -1,20 +1,11 @@
-import { options } from "./options.json"
+import { generateAvatar } from "./catalog"
 import { renderAvatar, notice } from "./render"
 
-import { initial, type Part } from "./config"
 export { initial, readAvatar, type Part, type Avatar } from "./config"
 import type { Avatar } from "./config"
 
 export function randomAvatar(style: string) {
-  const result = { ...initial }
-  for (const key of Object.keys(options) as Part[]) {
-    const values = options[key]
-    result[key] = values[Math.floor(Math.random() * values.length)]
-  }
-  result.avatarStyle = style
-  if (Math.random() < 0.65) result.facialHairType = "Blank"
-  if (Math.random() < 0.5) result.accessoriesType = "Blank"
-  return result
+  return generateAvatar(undefined, { avatarStyle: style })
 }
 
 export function source(avatar: Avatar) {

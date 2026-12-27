@@ -2,7 +2,7 @@
 
 Next.js App Router statically exports a page shell. The browser loads components/editor.tsx and reads validated URL options via lib/avatar.ts. The URL holds the current state and the tab keeps edit history in memory.
 
-The catalog in lib/options.json comes from Avataaars revision 93aa902c729b1a9eaf2b5917c6d1ebe9de32af75. The isolated renderer package bundles avataaars 2.0.0, React 17 and React DOM into lib/render.js using esbuild during installation. The app uses React 19. Only configuration and SVG strings cross this boundary.
+The catalog in lib/options.json comes from Avataaars revision 93aa902c729b1a9eaf2b5917c6d1ebe9de32af75. The renderer builds the package from pinned avataaars 2.0.0, then bundles its ESM component with isolated React 17 and React DOM into lib/render.js for both the website and Worker. The app uses React 19. Only configuration and SVG strings cross this boundary.
 
 Both builds consume pinned upstream TSX and apply renderer/paint.js at build time. When a solid placeholder and a color overlay use the same path and mask, only the overlay paints the edge. For facial hair the original fill remains a fallback if the selector has no overlay. The image API uses a versioned internal cache key. Run npm run renderer after changing the web transform. The visual reference is generated independently from upstream SVG markup in tests/reference-svg.mjs.
 
@@ -17,5 +17,11 @@ The static editor shares lib/config.ts with worker/index.js. Cloudflare routes /
 The separate React library in packages/keaavatar uses the host React instance. renderer/package-build.js bundles the pinned upstream TSX art with a modern selector and scoped SVG IDs. Generated files stay in dist and ship in the release archive. The browser editor retains its isolated React 17 renderer.
 
 The package prepack hook rebuilds the ESM and CommonJS entries and their declarations. React 18 and 19 use useId. React 17 derives its initial prefix from the artwork options, then assigns an instance ID on mount. Supply a unique idPrefix for identical server-rendered React 17 siblings and independent roots. The build removes unused design IDs and dangling mask references. The public catalog types come from lib/options.json and packages/keaavatar/pieces.json. The library uses the same lists to validate partial selections. The package build inserts namespaced title and description nodes into both SVG roots. The wrapper filters root props and handles decorative mode and sizing.
+
+lib/catalog.ts is the shared source for immutable selections, swatches, validation, versioned presets and generation. The package exports catalog modules without React imports. An ESM facade lets bundlers omit the synchronous component graph for metadata imports. The build checks the normalized upstream TypeScript and declaration digest and 46 single-paint replacements. Review source changes and compare reference pixels before updating those checks.
+
+lib/config.ts resolves explicit valid URL choices over a recognized preset, then a seed, then the original defaults. The Worker caches the expanded config under paint=3. Seeded output depends on catalog order. Preserve existing preset identifiers when adding revisions.
+
+renderer/layers.js maps the eight model selectors to 104 artwork modules. The ESM component and lazy entry share selector contexts, default choices and original artwork. The lazy registry uses React.lazy with literal imports. Repeated path strings share modules without rounding. The default component, CommonJS build and static website renderer remain synchronous. Tests exercise actual chunk requests from the installed archive and compare revealed SVG markup with static rendering.
 
 Brand artwork comes from Coolicons 5.5.0 Duotone Round face-wink in design/face-wink.svg. Light uses #7008e7 on white (7.30:1) and #f5f3ff fill at 20%. Dark uses #c4b4ff on #0a0a0a (10.67:1) and #2f0d68 fill at 20%. The dark stroke measures 5.12:1 on #41464e. The header follows the saved theme, the SVG favicon follows browser appearance. The family footer uses the KeaCore Standard mark.

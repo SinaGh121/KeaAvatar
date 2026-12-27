@@ -30,7 +30,7 @@ export function Profile() {
 
 For a project with many existing imports, remove the old dependency and install the npm package under the previous name with `npm install avataaars@npm:keaavatar@1`. Use one renderer per app.
 
-The public entry exports AvatarStyle, Piece, Avatar, Option, OptionContext and allOptions. React 19 removed legacy child context. For custom editors use the named Avatar with an optionContext prop or AvatarProvider.Provider. For version 1.1, see the typed configs, validateAvatarConfig, accessible sizing and editor examples in the [package notes](packages/keaavatar/README.md). Private deep imports and legacy component instances are outside this compatibility target.
+The public entry exports AvatarStyle, Piece, Avatar, Option, OptionContext and allOptions. React 19 removed legacy child context. For custom editors use the named Avatar with an optionContext prop or AvatarProvider.Provider. See the typed configs, validateAvatarConfig, accessible sizing and editor examples in the [package notes](packages/keaavatar/README.md). Private deep imports and legacy component instances are outside this compatibility target.
 
 ## Image API
 
@@ -65,6 +65,12 @@ For local API tests build the site first, start `npx wrangler@4.177.0 dev --loca
 - PNG rendering uses [resvg-wasm](https://github.com/thx/resvg-js) under MPL-2.0.
 
 KeaAvatar is independently maintained. Preserve the original notices when redistributing the project.
+
+## 1.2.0 features
+
+Use `keaavatar/lazy` with React Suspense and ESM code splitting for on-demand artwork. The editor and image service continue to use synchronous rendering. Import `generateAvatar`, `presets`, `options` and `colors` from `keaavatar/catalog` for a React-free entry. See the [package examples](packages/keaavatar/README.md).
+
+The editor, standalone renderer and image endpoints accept optional query parameters like `/?seed=Sam`, `/api/svg?preset=winter-v1` and `/api/png?seed=Sam&mouthType=Smile`. A recognized versioned preset wins over the seed. Explicit valid artwork fields override either. Existing links without these parameters retain their defaults. Shared links serialize the complete selection.
 
 ## Publication
 

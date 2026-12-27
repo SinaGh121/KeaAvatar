@@ -9,3 +9,13 @@
 - [x] Prepare a local 1.0.1 archive and test compatibility with React 17, 18 and 19.
 - [x] Remove duplicate color fills in the web and React renderers and prepare the local 1.0.2 archive.
 - [x] Prepare and verify the local 1.1.0 library archive with typed configuration, SVG accessibility, sizing and editor examples.
+- [x] Prepare the local 1.2.0 catalog, reproducible generation, versioned presets, shared renderer and regression checks.
+- [x] Share repeated geometry and support opt-in ESM model loading with React Suspense.
+
+## Proposed artwork expansion (not implemented)
+
+1. Establish an original layer registry alongside the pinned upstream source. Preserve existing keys and defaults, freeze the generation pool for old seeds and version the expanded pool. Record authorship and license for each new SVG.
+2. Pilot four layers: a low fade, a denim jacket, thin rectangular glasses and a closed-mouth smile. Review the fit in a contact sheet before producing a batch. Keep eye choices visible in editor thumbnails when the portrait wears sunglasses.
+3. Target 24 additions including the pilot: eight hairstyles (low fade, buzz cut, taper curls, high ponytail, double buns, box braids, cornrows, long waves), six outfits (denim jacket, polo, turtleneck, varsity jacket, open overshirt, scrubs), four glasses (thin rectangle, cat-eye, aviator, rimless), six facial details (closed-mouth smile, half-smile, relaxed eyes, one raised brow, stubble and a goatee).
+4. Consider separate optional frame color, nose shape and freckle controls after the pilot. Keep the existing default nose and allow old URLs to omit all new fields.
+5. Check every new layer against all seven skin tones, dark/light/transparent backgrounds, the circle crop, hair and frame overlap, and beard and collar overlap. Verify PNG/SVG, legacy links, deterministic seeds, selective downloads and bundle limits before release.

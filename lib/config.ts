@@ -1,27 +1,30 @@
-import { options } from "./options.json"
-export type Part = keyof typeof options
-export type Avatar = Record<Part, string>
-export const initial: Avatar = {
-  avatarStyle: "Circle",
-  topType: "ShortHairShortWaved",
-  hairColor: "BrownDark",
-  hatColor: "Blue03",
-  accessoriesType: "Round",
-  facialHairType: "Blank",
-  facialHairColor: "BrownDark",
-  clotheType: "Hoodie",
-  clotheColor: "PastelRed",
-  graphicType: "Bear",
-  eyeType: "Happy",
-  eyebrowType: "DefaultNatural",
-  mouthType: "Smile",
-  skinColor: "Light",
-}
+import {
+  options,
+  presets,
+  generateAvatar,
+  type Part,
+  type Avatar,
+} from "./catalog"
+export type { Avatar, Part } from "./catalog"
+export const initial: Avatar = { ...presets["classic-v1"] }
 
 export function readAvatar(query: string) {
   const params = new URLSearchParams(query)
-  const result = { ...initial }
-  if ((Object.keys(options) as Part[]).some((key) => params.has(key))) {
+  const preset = params.get("preset") ?? ""
+  const seed = params.get("seed")
+  const selected = Object.prototype.hasOwnProperty.call(presets, preset)
+    ? presets[preset as keyof typeof presets]
+    : undefined
+  const result = selected
+    ? { ...selected }
+    : seed !== null
+      ? generateAvatar(seed)
+      : { ...initial }
+  if (
+    !selected &&
+    seed === null &&
+    (Object.keys(options) as Part[]).some((key) => params.has(key))
+  ) {
     // Match the generator's selector defaults when an old URL omits inactive fields.
     Object.assign(result, {
       topType: "LongHairStraight",

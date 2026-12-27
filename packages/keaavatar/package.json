@@ -1,6 +1,6 @@
 {
   "name": "keaavatar",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "scripts": {
     "prepack": "cd ../../renderer && node package-build.js"
   },
@@ -26,6 +26,21 @@
         "default": "./dist/index.cjs"
       },
       "default": "./dist/index.mjs"
+    },
+    "./catalog": {
+      "import": {
+        "types": "./dist/catalog.d.mts",
+        "default": "./dist/catalog.mjs"
+      },
+      "require": {
+        "types": "./dist/catalog.d.cts",
+        "default": "./dist/catalog.cjs"
+      },
+      "default": "./dist/catalog.mjs"
+    },
+    "./lazy": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/lazy.mjs"
     }
   },
   "files": [
@@ -38,9 +53,20 @@
     "dist/OptionContext.d.ts",
     "LICENSE",
     "AVATAAARS-LICENSE.txt",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "dist/catalog.mjs",
+    "dist/catalog.cjs",
+    "dist/catalog.d.mts",
+    "dist/catalog.d.cts",
+    "dist/catalog.d.ts",
+    "dist/components.mjs",
+    "dist/lazy.mjs",
+    "dist/art-*.mjs"
   ],
   "peerDependencies": {
     "react": "^17.0.0 || ^18.0.0 || ^19.0.0"
-  }
+  },
+  "sideEffects": [
+    "./dist/art-*.mjs"
+  ]
 }

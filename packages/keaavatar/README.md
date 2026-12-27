@@ -19,6 +19,54 @@ export function Profile() {
 
 Keep your original Avataaars props, including clotheType, clotheColor and graphicType. Replace the module specifier avataaars with keaavatar. The named Avatar export supports an optionContext prop for editor integrations. React 19 users of legacy child context should wrap the named Avatar in AvatarProvider.Provider with their OptionContext instance as its value. Available options are collected when the components mount.
 
+## Load selected artwork in 1.2
+
+For a browser that displays a small selection of avatars, import the ESM entry `keaavatar/lazy`. Wrap the image in React Suspense and enable dynamic import splitting in your production bundler.
+
+```tsx
+import { Suspense } from "react"
+import Avatar, { Piece } from "keaavatar/lazy"
+import { presets } from "keaavatar/catalog"
+
+export function Profile() {
+  return (
+    <Suspense fallback={<span>Loading portrait…</span>}>
+      <Avatar {...presets["studio-v1"]} title="Sam" />
+      <Piece pieceType="eyes" eyeType="Wink" decorative />
+    </Suspense>
+  )
+}
+```
+
+The selector loads individual top, accessory, facial hair, clothing, graphic, eye, eyebrow and mouth models as they mount. Colors and shared geometry stay available to the relevant layers. Changing a model may suspend again, so keep the boundary near the image. An application error boundary can handle failed chunk downloads. Serve all chunks together and keep older hashed assets available to active clients.
+
+Use the synchronous `keaavatar` entry for static SVG output, React 17 server rendering, CommonJS, or galleries showing most models. Importing the synchronous component elsewhere in the same initial bundle can cancel the savings. The npm archive contains all models in either case.
+
+## Catalog and generation in 1.2
+
+The `keaavatar/catalog` entry works in ESM and CommonJS without loading React or artwork. The root entry re-exports these values for React consumers.
+
+```tsx
+import Avatar from "keaavatar"
+import { colors, generateAvatar, options, presets } from "keaavatar/catalog"
+
+const portrait = generateAvatar("account-42", { mouthType: "Smile" })
+const swatches = options.skinColor.map(name => ({ name, hex: colors.skinColor[name] }))
+
+export function Profiles() {
+  return <>
+    <Avatar {...portrait} title="Sam" />
+    <Avatar {...presets["winter-v1"]} title="Winter example" />
+  </>
+}
+```
+
+- `options` lists the 14 portrait fields and their choices. `pieceTypes` includes the compatibility alias. `colors` maps hair, facial hair, hats, clothing and skin choices to hex swatches. Artwork may apply shading or a fallback layer.
+- `generateAvatar()` returns a fresh random selection. Pass a number or string for repeatable results with this catalog. Seeds use their string representation, so 0 and "0" match. An empty string is a seed. Explicit valid overrides win. Invalid choices are ignored. Use `validateAvatarConfig` for diagnostics.
+- For SSR, pass the same seed on both sides or serialize the generated selection. Store the complete config when an avatar must survive future catalog changes unchanged.
+- `classic-v1` matches the editor start screen. `winter-v1` and `studio-v1` combine existing artwork. Presets and catalog lists are read-only. Copy a preset before customization, for example `{ ...presets["studio-v1"], hairColor: "Blue" }`.
+- The same entry exports `AvatarStyle`, `isAvatarOption`, `validateAvatarConfig` and the option and config types. Use the root entry for React components and editor stores.
+
 ## Server rendering and SVG props
 
 Use the same props and initial option data on the server and client. React 18 and 19 use React's built-in IDs. For independent roots or identical portraits in React 17 server HTML, pass a stable, unique `idPrefix` per instance. React 17 otherwise derives initial IDs from the artwork options and assigns unique IDs after mounting.

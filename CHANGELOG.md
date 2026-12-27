@@ -10,6 +10,13 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.2.0 - 2026-12-27
+
+- Added the optional ESM entry `keaavatar/lazy` for selective model loading and deduplicated long SVG paths without changing geometry.
+- Added a standalone catalog with swatches, versioned presets, and optional seeded generation. The editor and image API support seed and preset queries.
+- Shared the package renderer with the editor and Worker. Updated the image cache key and kept legacy option defaults.
+- Added upstream source and declaration checks, bundle size limits and three-way pixel comparisons.
+
 ## 1.1.0 - 2026-12-27
 
 - Added strict configuration types, per-option types, validateAvatarConfig and development warnings. Existing dynamic string props remain supported.

@@ -65,3 +65,21 @@ Lint, typecheck, production build, 163 web renders, 393 React pixel cases and si
 ## 1.1.0 release preparation
 
 Verified the rebuilt archive against the tested SHA-512 digest and checked a legacy portrait and accessories piece across 1.0.2 and 1.1.0. Staged the same 12-file npm archive for public approval. Checked GitHub Actions workflows and queued runs before pushing.
+
+## Local 1.2.0 candidate
+
+- Catalog and links: lib/catalog.ts, lib/config.ts, lib/avatar.ts, components/editor.tsx and worker/index.js. Added optional seeds, three versioned combinations of existing layers and explicit overrides. Bumped the expanded image cache key.
+- Library and build: package.json, packages/keaavatar/{package.json,index.jsx,selector.jsx}, renderer/{build.js,index.js,package-build.js,paint.js}. Added a React-free entry, a removable ESM component graph, source and declaration digest checks and a count of 46 paint replacements. Compared three render paths before switching web rendering to the package.
+- Tests: tests/{render.mjs,compatibility.mjs,package.mjs,catalog.spec.ts}. Docs: README.md, packages/keaavatar/README.md, ARCHITECTURE.md, CHANGELOG.md, TASKS.md and AI_WORK_LOG.md.
+- Verified lint, typecheck, production build, seven site tests, 163 exact SVG matches, 398 pixel checks and the three-engine library suite. Local Wrangler returned matching SVG and PNG bytes for compact and expanded seed and preset requests. Packed installs passed on React 17, 18 and 19 including types, hydration and legacy aliases.
+- esbuild 0.28.2 minified browser gzip bytes with React external: Avatar 116624, Piece 116627, AvatarStyle 1472, full catalog 2048. Kept synchronous artwork loading. The local 251657-byte archive matched the tested digest. No publishing, push or deployment.
+
+## 1.2.0 selective loading follow-up
+
+Updated renderer/{layers.js,package-build.js}, packages/keaavatar/{index.jsx,selector.jsx,package.json,README.md}, tests/{lazy.mjs,package.mjs}, README.md, ARCHITECTURE.md, TASKS.md, CHANGELOG.md and this log. Proposed artwork additions are separate from implementation.
+
+The replacement local archive is 244978 bytes. Installed fixture sizes in gzip bytes: synchronous Avatar 114890, Piece 114892, lazy entry 8253, lazy studio-v1 including eight selected models and shared dependencies 17963. React is external. Browser network tests in Chrome checked isolated eye loading, changes and preset parity on React 17-19. Lint, typecheck, production build, seven site tests, 163 SVG comparisons, 398 pixel checks and the three-engine library suite passed. No publication or deployment.
+
+## 1.2.0 release preparation
+
+Verified the 141-file archive against the tested digest and staged it on npm. Checked remote main, tags and Actions before pushing. Deployed Cloudflare version cef83781-2a47-4b1f-b4f0-19b6fab79e5a. Updated tests/api.mjs to check the scoped LongHairBob path instead of the removed design label. Updated README.md and CHANGELOG.md for the release.

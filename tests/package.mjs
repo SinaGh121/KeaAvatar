@@ -1,3 +1,5 @@
+import { gzipSync } from "node:zlib"
+import { checkLazy } from "./lazy.mjs"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
@@ -24,6 +26,11 @@ try {
     "LICENSE",
     "AVATAAARS-LICENSE.txt",
     "THIRD_PARTY_NOTICES.md",
+    ...["mjs", "cjs", "d.mts", "d.cts", "d.ts"].map(
+      (ext) => "dist/catalog." + ext
+    ),
+    "dist/components.mjs",
+    "dist/lazy.mjs",
     "dist/index.mjs",
     "dist/index.cjs",
     "dist/index.d.ts",
@@ -74,6 +81,50 @@ try {
     const req = createRequire(join(cwd, "package.json"))
     const react = req("react")
     const lib = req("keaavatar")
+    const catalog = req("keaavatar/catalog")
+    assert.deepEqual(
+      catalog.generateAvatar("stable"),
+      lib.generateAvatar("stable")
+    )
+    if (version.startsWith("19.")) {
+      for (const [path, name] of [
+        ["keaavatar", "default"],
+        ["keaavatar", "Piece"],
+        ["keaavatar", "AvatarStyle"],
+        ["keaavatar/catalog", "AvatarStyle"],
+        ["keaavatar/catalog", "*"],
+      ]) {
+        const spec = name === "*" ? "* as value" : "{" + name + " as value}"
+        const result = buildSync({
+          stdin: {
+            resolveDir: cwd,
+            contents:
+              "import " + spec + ' from "' + path + '"; window.output=value',
+          },
+          minify: true,
+          bundle: true,
+          write: false,
+          external: ["react"],
+          metafile: true,
+        })
+        const bytes = gzipSync(result.outputFiles[0].contents).length
+        console.log(path, name, bytes, "gzip bytes")
+        if (name === "default" || name === "Piece") assert.ok(bytes < 116624)
+        if (name === "AvatarStyle") assert.ok(bytes < 5000)
+        if (path === "keaavatar/catalog") {
+          assert.ok(bytes < 5000)
+          assert.deepEqual(
+            Object.values(result.metafile.outputs)[0].imports,
+            []
+          )
+          assert.ok(
+            Object.keys(result.metafile.inputs).every(
+              (file) => file === "<stdin>" || file.endsWith("/catalog.mjs")
+            )
+          )
+        }
+      }
+    }
     assert.equal(react.version, version)
     assert.equal(req("avataaars").AvatarStyle.Circle, "Circle")
     assert.equal(lib.isAvatarOption("pieceType", "accesories"), true)
@@ -101,6 +152,17 @@ try {
         `
         import Avatar, { AvatarStyle, Piece, isAvatarOption, type AvatarOptions, type AvatarConfig, type PieceConfig, type TopType, validateAvatarConfig } from "keaavatar"
         import Legacy from "avataaars"
+        import Lazy, { Piece as LazyPiece } from "keaavatar/lazy"
+        const lazy = <><Lazy topType="LongHairBob"/><LazyPiece pieceType="eyes"/></>
+        import { generateAvatar, presets, colors, options, type SkinColor } from "keaavatar/catalog"
+        const tone: SkinColor = options.skinColor[0]
+        const swatch: string = colors.skinColor[tone]
+        const generated: AvatarConfig = generateAvatar(0, { skinColor: tone })
+        const custom = <Avatar {...presets["classic-v1"]} />
+        // @ts-expect-error Invalid preset name
+        const badPreset = presets["fake"]
+        // @ts-expect-error Invalid override
+        generateAvatar("a", {eyeType:"typo"})
         const top: TopType = "LongHairBob"
         const profile: AvatarConfig = { topType: top }
         const piece: PieceConfig = { pieceType: "accesories" }
@@ -126,7 +188,7 @@ try {
       if (mode === "nodenext") {
         writeFileSync(
           join(cwd, "test.cts"),
-          'import lib = require("keaavatar"); lib.default({}); lib.Piece({pieceType:"eyes"})'
+          'import lib = require("keaavatar"); import c = require("keaavatar/catalog"); lib.default(c.generateAvatar(0)); lib.Piece({pieceType:"eyes"})'
         )
         files.push("test.cts")
       }
@@ -212,6 +274,15 @@ try {
       true
     )
     await page.close()
+    await checkLazy({
+      browser,
+      buildSync,
+      cwd,
+      legacy,
+      react,
+      lib,
+      server: req("react-dom/server"),
+    })
     console.log(
       pack.filename,
       version,

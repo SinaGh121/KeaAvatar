@@ -1,10 +1,45 @@
+import { artwork } from "./layers.js"
+import { createHash } from "node:crypto"
 import { build } from "esbuild"
-import { readFile, writeFile, copyFile, mkdir } from "node:fs/promises"
+import {
+  unlink,
+  readdir,
+  readFile,
+  writeFile,
+  copyFile,
+  mkdir,
+} from "node:fs/promises"
 import { resolve, relative } from "node:path"
 import { singlePaint } from "./paint.js"
 const pkg = resolve("../packages/keaavatar")
 const src = resolve("node_modules/avataaars/src")
 const dist = resolve(pkg, "dist")
+// Fail closed if the exact TSX or declarations expected by the transforms change.
+const upstream = resolve(src, "..")
+const paths = new Map()
+const sourceHash = createHash("sha256")
+const files = (await readdir(src, { recursive: true }))
+  .map((file) => file.replaceAll("\\", "/"))
+  .filter((file) => /\.tsx?$/.test(file))
+  .sort()
+for (const file of [
+  ...files.map((file) => "src/" + file),
+  "dist/options/Option.d.ts",
+  "dist/options/OptionContext.d.ts",
+]) {
+  const text = await readFile(resolve(upstream, file), "utf8")
+  for (const [, d] of text.matchAll(/\sd=['"]([^'"]{128,})['"]/g)) {
+    paths.set(d, (paths.get(d) ?? 0) + 1)
+  }
+  sourceHash.update(file).update(text.replaceAll("\r\n", "\n"))
+}
+const digest = sourceHash.digest("hex")
+if (
+  digest !== "214a5fa3f56c5871e56a3de2c84fd04fd3c54c43ea5faf77c465e6fb53b5fdd1"
+)
+  throw Error(
+    "Review Avataaars sources and declarations before rebuilding: " + digest
+  )
 await mkdir(dist, { recursive: true })
 for (const name of [
   "LICENSE",
@@ -14,9 +49,12 @@ for (const name of [
   if (!(await readFile(resolve(pkg, name), "utf8")).trim()) throw Error(name)
 }
 
-function patchArtwork(path, source) {
+function patchArtwork(path, source, onPaint) {
   // Static design layer labels are repeated and never referenced by the art.
-  let text = singlePaint(path, source).replace(/\s+id=(?:"[^"]*"|'[^']*')/g, "")
+  let text = singlePaint(path, source, onPaint).replace(
+    /\s+id=(?:"[^"]*"|'[^']*')/g,
+    ""
+  )
   function replace(pattern, replacement) {
     const updated = text.replace(pattern, replacement)
     if (updated === text) throw Error("Unexpected Avataaars source: " + path)
@@ -56,9 +94,70 @@ function patchArtwork(path, source) {
   }
   return text
 }
+const { options } = JSON.parse(await readFile("../lib/options.json", "utf8"))
+const art = await artwork(src, options)
+// Intern identical long path strings without rounding any geometry.
+
+const shared = [...paths].filter(([, n]) => n > 1).map(([d]) => d)
 const plugin = {
   name: "modern-context",
   setup(builder) {
+    const catalog =
+      builder.initialOptions.format === "esm"
+        ? "./catalog.mjs"
+        : "./catalog.cjs"
+    builder.onResolve({ filter: /^\.\.\/\.\.\/lib\/catalog$/ }, () => ({
+      path: catalog,
+      external: true,
+    }))
+    builder.onResolve({ filter: /^kea-lazy$/ }, () => ({
+      path: "lazy",
+      namespace: "entry",
+    }))
+    builder.onLoad({ filter: /.*/, namespace: "entry" }, async () => ({
+      contents: (await readFile(resolve(pkg, "index.jsx"), "utf8")).replace(
+        '"kea-art"',
+        '"kea-art-lazy"'
+      ),
+      loader: "jsx",
+      resolveDir: pkg,
+    }))
+    builder.onResolve({ filter: /^kea-art(-lazy)?$/ }, ({ path }) => ({
+      path,
+      namespace: "registry",
+    }))
+    builder.onLoad({ filter: /.*/, namespace: "registry" }, ({ path }) => ({
+      contents: art.registry(
+        path === "kea-art-lazy",
+        builder.initialOptions.splitting
+      ),
+      resolveDir: src,
+    }))
+    builder.onResolve(
+      { filter: /^\.\/art-.*\.mjs$/, namespace: "registry" },
+      ({ path }) => ({ path, external: true })
+    )
+    builder.onResolve({ filter: /^kea-graphic:/ }, ({ path }) => ({
+      path: path.split(":")[1],
+      namespace: "graphic",
+    }))
+    builder.onLoad({ filter: /.*/, namespace: "graphic" }, ({ path }) => ({
+      ...transform("avatar/clothes/Graphics.tsx", art.modules.get(path)),
+      resolveDir: resolve(src, "avatar/clothes"),
+    }))
+    builder.onResolve({ filter: /^kea-path:/ }, ({ path }) => ({
+      path,
+      namespace: "paths",
+    }))
+    builder.onLoad({ filter: /.*/, namespace: "paths" }, ({ path }) => ({
+      contents:
+        "export default " + JSON.stringify(shared[Number(path.split(":")[1])]),
+    }))
+    let removed = 0
+    builder.onEnd(() => {
+      if (removed !== 46)
+        throw Error("Unexpected number of single-paint layers: " + removed)
+    })
     builder.onResolve({ filter: /^avataaars\/src\// }, ({ path }) => ({
       path: resolve(
         src,
@@ -72,12 +171,25 @@ const plugin = {
     }))
     // Make original SVG references deterministic for hydration and unique per portrait.
     builder.onLoad({ filter: /\.tsx$/ }, async ({ path }) => {
-      const text = patchArtwork(
-        relative(src, path).replaceAll("\\", "/"),
-        await readFile(path, "utf8")
+      const file = relative(src, path).replaceAll("\\", "/")
+      if (art.selectors.has(file))
+        return { contents: art.selectors.get(file), loader: "tsx" }
+      return transform(file, await readFile(path, "utf8"))
+    })
+    function transform(path, source) {
+      const imports = new Set()
+      const body = patchArtwork(path, source, () => removed++).replace(
+        /\sd=['"]([^'"]{128,})['"]/g,
+        (raw, d) => {
+          const id = shared.indexOf(d)
+          if (id === -1) return raw
+          imports.add("import shape" + id + ' from "kea-path:' + id + '"')
+          return " d={shape" + id + "}"
+        }
       )
+      const text = [...imports, body].join("\n")
       if (!text.includes("uniqueId(")) return { contents: text, loader: "tsx" }
-      const file = relative(src, path).replace(/[^a-zA-Z0-9]/g, "_")
+      const file = path.replace(/[^a-zA-Z0-9]/g, "_")
       const contents = text
         .replace(
           "import { uniqueId } from 'lodash'",
@@ -104,7 +216,7 @@ const plugin = {
       )
         throw Error(path)
       return { contents, loader: "tsx" }
-    })
+    }
     builder.onResolve({ filter: /^kea-prefix$/ }, () => ({
       path: resolve(pkg, "selector.jsx"),
     }))
@@ -112,7 +224,22 @@ const plugin = {
 }
 for (const format of ["esm", "cjs"]) {
   await build({
-    entryPoints: [resolve(pkg, "index.jsx")],
+    entryPoints: ["../lib/catalog.ts"],
+    bundle: true,
+    format,
+    outfile: resolve(dist, format === "esm" ? "catalog.mjs" : "catalog.cjs"),
+  })
+  const result = await build({
+    entryPoints:
+      format === "esm"
+        ? {
+            components: resolve(pkg, "index.jsx"),
+            lazy: "kea-lazy",
+            ...art.entries,
+          }
+        : [resolve(pkg, "index.jsx")],
+    minify: true,
+    metafile: true,
     bundle: true,
     define: { "process.env.NODE_ENV": "process.env.NODE_ENV" },
     external: ["react"],
@@ -122,15 +249,41 @@ for (const format of ["esm", "cjs"]) {
     banner: {
       js: '"use client"; /*! Avataaars (c) 2017 Pablo Stanley, Fang-Pen Lin. MIT. See AVATAAARS-LICENSE.txt */',
     },
-    outfile: resolve(dist, format === "esm" ? "index.mjs" : "index.cjs"),
+    ...(format === "esm"
+      ? {
+          splitting: true,
+          outdir: dist,
+          outExtension: { ".js": ".mjs" },
+          chunkNames: "art-[hash]",
+        }
+      : { outfile: resolve(dist, "index.cjs") }),
   })
+  if (format === "esm") {
+    const outputs = new Set(
+      Object.keys(result.metafile.outputs).map((file) => resolve(file))
+    )
+    for (const file of await readdir(dist)) {
+      if (
+        /^art-(?:[A-Z0-9]{8}|[a-zA-Z]+Type-[a-zA-Z0-9]+)\.mjs$/.test(file) &&
+        !outputs.has(resolve(dist, file))
+      )
+        await unlink(resolve(dist, file))
+    }
+  }
 }
+// Keep the React graph removable for consumers importing only catalog values.
+await writeFile(
+  resolve(dist, "index.mjs"),
+  `"use client";
+export { default, Avatar, AvatarProvider, Piece, Option, OptionContext, allOptions } from "./components.mjs";
+export * from "./catalog.mjs";
+`
+)
 for (const name of ["Option", "OptionContext"])
   await copyFile(
     "node_modules/avataaars/dist/options/" + name + ".d.ts",
     resolve(dist, name + ".d.ts")
   )
-const { options } = JSON.parse(await readFile("../lib/options.json", "utf8"))
 options.pieceType = JSON.parse(
   await readFile(resolve(pkg, "pieces.json"), "utf8")
 )
@@ -144,11 +297,13 @@ const values = Object.entries(options)
       ";"
   )
   .join("\n")
-const types = `import * as React from "react";
-import Option from "./Option";
-import OptionContext from "./OptionContext";
-export { Option, OptionContext };
-export interface AvatarOptions {
+const { presets, colors } =
+  await import("../packages/keaavatar/dist/catalog.mjs")
+const keys = (object) =>
+  Object.keys(object)
+    .map((key) => JSON.stringify(key))
+    .join(" | ")
+const catalogTypes = `export interface AvatarOptions {
 ${values}
 }
 ${Object.keys(options)
@@ -166,6 +321,27 @@ ${Object.keys(options)
 export type AvatarConfig = Partial<Omit<AvatarOptions, "pieceType">>;
 export type PieceConfig = AvatarConfig & Pick<AvatarOptions, "pieceType">;
 export declare function validateAvatarConfig(input: unknown): { config: Partial<AvatarOptions>; invalidKeys: string[] };
+export declare enum AvatarStyle { Circle="Circle", Transparent="Transparent" }
+export declare function isAvatarOption<K extends keyof AvatarOptions>(key: K, value: unknown): value is AvatarOptions[K];
+type Portrait = Omit<AvatarOptions, "pieceType">;
+export declare const options: { readonly [K in keyof Portrait]: readonly Portrait[K][] };
+export declare const pieceTypes: readonly PieceType[];
+export declare const colors: { readonly [K in ${keys(colors)}]: Readonly<Record<Portrait[K], string>> };
+export declare const presets: Readonly<Record<${keys(presets)}, Readonly<Portrait>>>;
+export declare function generateAvatar(seed?: string | number, overrides?: AvatarConfig): Portrait;
+`
+for (const name of ["catalog.d.cts", "catalog.d.ts"])
+  await writeFile(resolve(dist, name), catalogTypes)
+await writeFile(
+  resolve(dist, "catalog.d.mts"),
+  'export * from "./catalog.cjs";\n'
+)
+const types = `import * as React from "react";
+import Option from "./Option";
+import OptionContext from "./OptionContext";
+export { Option, OptionContext };
+export * from "./catalog.cjs";
+import type { AvatarOptions } from "./catalog.cjs";
 type LegacyOptions = { [K in keyof AvatarOptions]?: AvatarOptions[K] | (string & {}) };
 type SvgProps = Pick<React.SVGProps<SVGSVGElement>,
   "id" | "preserveAspectRatio" | "opacity" | "className" | "style" | "width" | "height" | "viewBox" | "role" |
@@ -189,9 +365,7 @@ export interface PieceProps extends SharedProps {
   pieceSize?: string | number;
 }
 export interface Props extends PieceProps {}
-export declare function isAvatarOption<K extends keyof AvatarOptions>(key: K, value: unknown): value is AvatarOptions[K];
 export declare const allOptions: Option[];
-export declare enum AvatarStyle { Circle="Circle", Transparent="Transparent" }
 export declare const AvatarProvider: React.Context<OptionContext|null>;
 export declare class Avatar extends React.Component<Props> {}
 export default function AvatarComponent(props: AvatarProps): React.ReactElement;

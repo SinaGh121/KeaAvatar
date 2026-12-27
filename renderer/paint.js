@@ -4,7 +4,7 @@
 const layers =
   /(<mask [^>]+>\s*<use [^>]+\/>\s*<\/mask>)\s*(<use\s+[^>]+\/>)\s*(<(?:Skin|Colors|HairColor|HatColor|g)\s+[^>]+>)/g
 
-export function singlePaint(path, source) {
+export function singlePaint(path, source, onPaint) {
   if (path === "avatar/top/facialHair/Colors.tsx") {
     return source.replace(
       "<Selector option={FacialHairColor}",
@@ -28,6 +28,7 @@ export function singlePaint(path, source) {
     // each beard's own base shade only when no overlay was selected.
     if (path.startsWith("avatar/top/facialHair/"))
       paint = paint.replace("/>", " fallbackArtwork={" + base + "} />")
+    onPaint()
     return mask + "\n" + paint
   })
 }

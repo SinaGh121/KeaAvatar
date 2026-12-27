@@ -8,6 +8,8 @@ import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import Avatar, {
   Piece,
+  generateAvatar,
+  presets,
   AvatarStyle,
   allOptions,
   OptionContext,
@@ -30,7 +32,13 @@ const base = {
   clotheType: "GraphicShirt",
   facialHairType: "BeardLight",
 }
-const cases = [{}, base]
+const cases = [
+  {},
+  base,
+  ...Object.values(presets),
+  generateAvatar(0),
+  generateAvatar("Kea"),
+]
 function checkReferences(svg) {
   const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((match) => match[1])
   const unique = new Set(ids)
@@ -76,7 +84,7 @@ for (let i = 0; i < 200; i++) {
   cases.push(portrait)
 }
 try {
-  // Use one rasterizer for both images, including when Chrome switches
+  // Use one rasterizer for all images, including when Chrome switches
   // between accelerated and software canvases under load.
   await page.setContent('<canvas width="264" height="280"></canvas>')
   for (const props of cases) {
@@ -106,9 +114,13 @@ try {
           ctx.drawImage(img, 0, 0)
           return ctx.getImageData(0, 0, canvas.width, canvas.height).data
         })
-        return pixels[0].every((value, i) => value === pixels[1][i])
+        return pixels
+          .slice(1)
+          .every((row) => pixels[0].every((value, i) => value === row[i]))
       },
-      [referenceSvg(before), after]
+      props.pieceType
+        ? [referenceSvg(before), after]
+        : [referenceSvg(before), after, renderAvatar(props)]
     )
     assert.ok(match, JSON.stringify(props))
   }

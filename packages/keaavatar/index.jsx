@@ -1,32 +1,15 @@
 import * as React from "react"
+import layers from "kea-art"
 import Drawing from "avataaars/src/avatar"
 import Detail from "avataaars/src/avatar/piece"
-import { Settings, Prefix } from "./selector"
-import { options } from "../../lib/options.json"
+import { AvatarProvider, Settings, Prefix, nextId } from "./selector"
+import {
+  options,
+  pieceTypes as pieces,
+  isAvatarOption,
+} from "../../lib/catalog"
 export { Option, OptionContext, allOptions } from "avataaars/src/options"
-export { AvatarStyle } from "avataaars/src/avatar"
-
-import pieces from "./pieces.json"
-
-export function isAvatarOption(key, value) {
-  if (key === "pieceType") return pieces.includes(value)
-  return (
-    Object.prototype.hasOwnProperty.call(options, key) &&
-    options[key].includes(value)
-  )
-}
-
-export function validateAvatarConfig(input) {
-  const config = {}
-  const invalidKeys = []
-  if (!input || typeof input !== "object" || Array.isArray(input))
-    return { config, invalidKeys: ["$"] }
-  for (const [key, value] of Object.entries(input)) {
-    if (isAvatarOption(key, value)) config[key] = value
-    else invalidKeys.push(key)
-  }
-  return { config, invalidKeys }
-}
+export * from "../../lib/catalog"
 
 // Bundlers can inline NODE_ENV even in browsers without a process global.
 let development = false
@@ -53,11 +36,10 @@ function checkOptions(data, piece) {
 
 // React 17 cannot identify a position in the server tree. Use the same
 // artwork key on first paint, then isolate even identical mounted siblings.
-let id = 0
 function useLegacyPrefix(data, store) {
   const [prefix, assign] = React.useReducer((_, next) => next, null)
   React.useEffect(() => {
-    if (!data.idPrefix) assign("kea-client-" + ++id)
+    if (!data.idPrefix) assign(nextId())
   }, [data.idPrefix])
   if (prefix) return prefix
   return (
@@ -70,7 +52,7 @@ function useLegacyPrefix(data, store) {
   )
 }
 const usePrefix = React.useId || useLegacyPrefix
-export const AvatarProvider = React.createContext(null)
+export { AvatarProvider }
 
 function Portrait({ data, piece = false, legacy }) {
   const context = React.useContext(AvatarProvider)
@@ -141,7 +123,7 @@ function Portrait({ data, piece = false, legacy }) {
   )
   return (
     <Prefix.Provider value={prefix}>
-      <Settings.Provider value={{ data, store }}>
+      <Settings.Provider value={{ data, store, layers }}>
         <Component
           {...data}
           svgProps={svgProps}

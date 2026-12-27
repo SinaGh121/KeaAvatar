@@ -1,16 +1,9 @@
-import { createRequire } from "node:module"
+import React from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import Avatar from "../packages/keaavatar/dist/index.mjs"
 import { readFileSync } from "node:fs"
 import assert from "node:assert/strict"
 import { renderAvatar } from "../lib/render.js"
-import { referenceSvg } from "./reference-svg.mjs"
-
-process.env.NODE_ENV = "production"
-const requireRenderer = createRequire(
-  new URL("../renderer/package.json", import.meta.url)
-)
-const React = requireRenderer("react")
-const { renderToStaticMarkup } = requireRenderer("react-dom/server")
-const Avatar = requireRenderer("avataaars").default
 const { options } = JSON.parse(
   readFileSync(new URL("../lib/options.json", import.meta.url))
 )
@@ -27,11 +20,55 @@ for (const [part, values] of Object.entries(options)) {
   for (const value of values) {
     const props = { ...base, [part]: value }
     if (part === "hatColor") props.topType = "Turban"
-    const original = renderToStaticMarkup(React.createElement(Avatar, props))
-    const expected = referenceSvg(original)
-    assert.notEqual(expected, original)
+    const expected = renderToStaticMarkup(
+      React.createElement(Avatar, { ...props, idPrefix: "image" })
+    )
     assert.ok(renderAvatar(props) === expected, part + " " + value)
     count++
   }
 }
-console.log(count, "SVGs matched upstream with only paint duplicates removed")
+console.log(count, "web SVGs matched React package markup exactly")
+
+const catalog = await import("../packages/keaavatar/dist/catalog.mjs")
+const { colors, generateAvatar, validateAvatarConfig, presets } = catalog
+assert.deepEqual(options, catalog.options)
+for (const [part, swatches] of Object.entries(colors)) {
+  assert.deepEqual(Object.keys(swatches).sort(), [...options[part]].sort())
+  for (const hex of Object.values(swatches))
+    assert.match(hex, /^#[a-f0-9]{6}$/i)
+}
+assert.deepEqual(generateAvatar("0"), generateAvatar(0))
+assert.deepEqual(generateAvatar(0), {
+  avatarStyle: "Circle",
+  topType: "ShortHairShortRound",
+  hairColor: "Blue",
+  hatColor: "Red",
+  accessoriesType: "Blank",
+  facialHairType: "BeardMajestic",
+  facialHairColor: "BrownDark",
+  clotheType: "BlazerSweater",
+  clotheColor: "Blue03",
+  graphicType: "Deer",
+  eyeType: "EyeRoll",
+  eyebrowType: "UnibrowNatural",
+  mouthType: "Vomit",
+  skinColor: "DarkBrown",
+})
+assert.deepEqual(generateAvatar("Sam", { topType: "typo", eyeType: "Happy" }), {
+  ...generateAvatar("Sam"),
+  eyeType: "Happy",
+})
+assert.notDeepEqual(generateAvatar("Sam"), generateAvatar("sam"))
+for (const data of [
+  ...Object.values(presets),
+  ...Array.from({ length: 100 }, (_, i) => generateAvatar(i)),
+]) {
+  assert.deepEqual(validateAvatarConfig(data), {
+    config: data,
+    invalidKeys: [],
+  })
+  assert.equal(Object.keys(data).length, Object.keys(options).length)
+}
+assert.throws(() => {
+  presets["classic-v1"].eyeType = "Close"
+}, TypeError)
