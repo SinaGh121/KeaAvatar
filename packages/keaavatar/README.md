@@ -31,6 +31,26 @@ export function Profile() {
 
 Keep your original Avataaars props, including clotheType, clotheColor and graphicType. Replace the module specifier avataaars with keaavatar. The named Avatar export supports an optionContext prop for editor integrations. React 19 users of legacy child context should wrap the named Avatar in AvatarProvider.Provider with their OptionContext instance as its value. Available options are collected when the components mount.
 
+## Save an avatar code in 1.4
+
+Use `encodeAvatar` and `decodeAvatar` from either `keaavatar/catalog` or `keaavatar`. Store the resulting 13 characters in your profile data. The code includes inactive choices as well as visible layers. Anyone with the code can reconstruct the selection.
+
+```tsx
+import Avatar from "keaavatar"
+import { encodeAvatar, decodeAvatar, presets } from "keaavatar/catalog"
+
+const code = encodeAvatar({ ...presets["classic-v1"], topType: "LongHairSweptBack" })
+
+export function Profile() {
+  const avatar = decodeAvatar(code)
+  return avatar ? <Avatar {...avatar} title="Sam" /> : null
+}
+```
+
+Encoding requires all 14 valid choices and throws RangeError otherwise. Decoding ignores case and surrounding whitespace and returns null for an invalid or unknown code. The K1 format includes a check character for common typing errors. Seeds reproduce a generated starting point. Codes also preserve subsequent edits.
+
+Append `?code=K16KBNQDB2W5B` to the editor, SVG or PNG endpoint. Explicit fields override the decoded values. A code takes priority over a preset or seed. Invalid codes produce HTTP 400 on the image endpoints.
+
 ## Load selected artwork in 1.2
 
 For a browser that displays a small selection of avatars, import the ESM entry `keaavatar/lazy`. Wrap the image in React Suspense and enable dynamic import splitting in your production bundler.

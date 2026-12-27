@@ -5,6 +5,10 @@ test("standalone seeded and expanded URLs produce identical SVGs", async ({
   page,
 }) => {
   const cases = [
+    [
+      "code=K14RWVZ563E53&preset=winter-v1&seed=Sam&mouthType=HalfSmile",
+      { ...presets["classic-v1"], mouthType: "HalfSmile" },
+    ],
     ["seed=Sam", generateAvatar("Sam")],
     ["seed=0", generateAvatar(0)],
     [

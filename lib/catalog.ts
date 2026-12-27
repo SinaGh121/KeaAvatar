@@ -107,3 +107,62 @@ export function generateAvatar(
   }
   return result
 }
+
+// K1 is an append-only wire format. Keep each option prefix in its original
+// order. New choices outside these bounds require a new encoder version.
+// 471,389,366,448,000 combinations fit in 49 bits (ten base-32 digits).
+const v1 = {
+  avatarStyle: 2,
+  topType: 44,
+  accessoriesType: 11,
+  hatColor: 15,
+  hairColor: 11,
+  facialHairType: 8,
+  facialHairColor: 9,
+  clotheType: 15,
+  clotheColor: 15,
+  graphicType: 11,
+  eyeType: 13,
+  eyebrowType: 13,
+  mouthType: 14,
+  skinColor: 7,
+} satisfies Record<Part, number>
+const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+
+export function encodeAvatar(avatar: Avatar): string {
+  let number = 0
+  for (const part of Object.keys(v1) as Part[]) {
+    const index = options[part].indexOf(avatar?.[part])
+    if (index < 0 || index >= v1[part])
+      throw new RangeError("Invalid K1 field " + part)
+    number = number * v1[part] + index
+  }
+  let digits = ""
+  let check = 0
+  for (let i = 0; i < 10; i++) {
+    const digit = number % 32
+    digits = alphabet[digit] + digits
+    check = (check * 3 + digit) % 32
+    number = Math.floor(number / 32)
+  }
+  return "K1" + digits + alphabet[check]
+}
+
+export function decodeAvatar(code: string): Avatar | null {
+  if (typeof code !== "string") return null
+  const text = code.trim()
+  if (!/^K1[a-z0-9]{11}$/i.test(text)) return null
+  const normalized = text.toUpperCase()
+  let number = 0
+  for (const char of normalized.slice(2, 12)) {
+    const digit = alphabet.indexOf(char)
+    if (digit < 0) return null
+    number = number * 32 + digit
+  }
+  const avatar = { ...classic }
+  for (const part of (Object.keys(v1) as Part[]).reverse()) {
+    avatar[part] = options[part][number % v1[part]]
+    number = Math.floor(number / v1[part])
+  }
+  return number === 0 && encodeAvatar(avatar) === normalized ? avatar : null
+}

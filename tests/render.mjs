@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import Avatar from "../packages/keaavatar/dist/index.mjs"
@@ -94,3 +95,39 @@ for (const data of [
 assert.throws(() => {
   presets["classic-v1"].eyeType = "Close"
 }, TypeError)
+
+// Freeze the index mapping for the published K1 wire format.
+const { encodeAvatar, decodeAvatar } = catalog
+assert.equal(
+  createHash("sha256").update(JSON.stringify(options)).digest("hex"),
+  "de908330868f6bbfddd263ee9d488525b3f154eef52b69ad14f589900939a796"
+)
+const classic = presets["classic-v1"]
+assert.equal(encodeAvatar(classic), "K14RWVZ563E53")
+assert.deepEqual(decodeAvatar(" k14rwvz563e53 "), classic)
+for (const [part, values] of Object.entries(options)) {
+  for (const name of values) {
+    const data = { ...classic, [part]: name }
+    const code = encodeAvatar(data)
+    assert.equal(code.length, 13)
+    assert.deepEqual(decodeAvatar(code), data)
+  }
+}
+for (const index of [0, -1]) {
+  const data = Object.fromEntries(
+    Object.entries(options).map(([k, v]) => [k, v.at(index)])
+  )
+  assert.deepEqual(decodeAvatar(encodeAvatar(data)), data)
+}
+for (const bad of [
+  "",
+  "K14RWVZ563E54",
+  "K24RWVZ563E53",
+  "K1ZZZZZZZZZZZ",
+  "K1!!!!!!!!!!!",
+  null,
+  42,
+])
+  assert.equal(decodeAvatar(bad), null)
+assert.throws(() => encodeAvatar({}), RangeError)
+assert.throws(() => encodeAvatar({ ...classic, topType: "typo" }), RangeError)

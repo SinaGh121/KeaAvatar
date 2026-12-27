@@ -1,4 +1,5 @@
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { AvatarCodeDialog } from "./avatar-code-dialog"
 import { Embed } from "./embed"
 import { renderAvatar } from "@/lib/render"
 import { useEffect, useMemo, useState } from "react"
@@ -54,13 +55,21 @@ function Portrait({ src, alt = "" }: { src: string; alt?: string }) {
 export default function Editor() {
   const params = new URLSearchParams(location.search)
   if (params.get("__render__") === "1") {
-    if (!params.has("avatarStyle") && !params.has("seed"))
+    if (
+      !params.has("avatarStyle") &&
+      !params.has("seed") &&
+      !params.has("code")
+    )
       params.set("avatarStyle", "Circle")
     // Only catalog values reach the original SVG renderer.
     const avatar = readAvatar(params.toString())
-    return <Standalone avatar={avatar} />
+    return avatar ? (
+      <Standalone avatar={avatar} />
+    ) : (
+      <p role="alert">Invalid avatar code.</p>
+    )
   }
-  return <Customizer />
+  return <Customizer start={readAvatar(location.search)} />
 }
 
 function Standalone({ avatar }: { avatar: Avatar }) {
@@ -79,10 +88,12 @@ function Standalone({ avatar }: { avatar: Avatar }) {
   )
 }
 
-function Customizer() {
-  const [history, setHistory] = useState(() => [readAvatar(location.search)])
+function Customizer({ start }: { start: Avatar | null }) {
+  const [history, setHistory] = useState(() => [start ?? initial])
   const [index, setIndex] = useState(0)
-  const [message, setMessage] = useState("")
+  const [message, setMessage] = useState(
+    start ? "" : "Invalid avatar code. Showing the default avatar."
+  )
   const avatar = history[index]
   const src = useMemo(() => source(avatar), [avatar])
   function update(next: Avatar, position?: number) {
@@ -194,7 +205,10 @@ function Customizer() {
               </Button>
             ))}
           </div>
-          <Embed avatar={avatar} />
+          <div className="grid w-full grid-cols-1 gap-2 min-[360px]:grid-cols-2">
+            <AvatarCodeDialog avatar={avatar} apply={update} />
+            <Embed avatar={avatar} />
+          </div>
           <span role="status" className="empty:hidden">
             {message}
           </span>

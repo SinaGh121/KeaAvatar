@@ -2,6 +2,12 @@
 
 Independent browser-based editor for Avataaars. Customize a portrait, share a link or download a PNG or SVG. Editor previews and downloads run in your browser. The optional image API renders on Cloudflare Workers.
 
+## Documentation and avatar codes
+
+Open `/docs` on a running site for interactive examples. Use **How to use** in the editor to find them.
+
+Use **Avatar code** to copy or reopen all 14 choices. **Copy link** still expands the entire portrait. Example routes for the same classic portrait are `/?code=K14RWVZ563E53`, `/api/svg?code=K14RWVZ563E53` and `/api/png?code=K14RWVZ563E53`. The two image endpoints require the Worker. For local testing, serve the export with Wrangler.
+
 ## Migrate from Avataaars
 
 - **Editor**. Replace the getavataaars.com origin with https://avatar.keacore.com and keep the query string. With recognized options, missing values use the generator defaults. Opening the site without options shows the KeaAvatar starter portrait.

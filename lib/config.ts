@@ -2,6 +2,7 @@ import {
   options,
   presets,
   generateAvatar,
+  decodeAvatar,
   type Part,
   type Avatar,
 } from "./catalog"
@@ -10,17 +11,23 @@ export const initial: Avatar = { ...presets["classic-v1"] }
 
 export function readAvatar(query: string) {
   const params = new URLSearchParams(query)
+  const code = params.get("code")
+  const decoded = code === null ? null : decodeAvatar(code)
+  if (code !== null && !decoded) return null
   const preset = params.get("preset") ?? ""
   const seed = params.get("seed")
   const selected = Object.prototype.hasOwnProperty.call(presets, preset)
     ? presets[preset as keyof typeof presets]
     : undefined
-  const result = selected
-    ? { ...selected }
-    : seed !== null
-      ? generateAvatar(seed)
-      : { ...initial }
+  const result =
+    decoded ??
+    (selected
+      ? { ...selected }
+      : seed !== null
+        ? generateAvatar(seed)
+        : { ...initial })
   if (
+    !decoded &&
     !selected &&
     seed === null &&
     (Object.keys(options) as Part[]).some((key) => params.has(key))

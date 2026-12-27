@@ -127,6 +127,10 @@ try {
         }
       }
     }
+    assert.deepEqual(
+      lib.decodeAvatar(catalog.encodeAvatar(lib.presets["classic-v1"])),
+      catalog.presets["classic-v1"]
+    )
     assert.equal(react.version, version)
     assert.equal(req("avataaars").AvatarStyle.Circle, "Circle")
     assert.equal(lib.isAvatarOption("pieceType", "accesories"), true)
@@ -156,7 +160,11 @@ try {
         import Legacy from "avataaars"
         import Lazy, { Piece as LazyPiece } from "keaavatar/lazy"
         const lazy = <><Lazy topType="LongHairBob"/><LazyPiece pieceType="eyes"/></>
-        import { generateAvatar, presets, colors, options, type SkinColor } from "keaavatar/catalog"
+        import { encodeAvatar, decodeAvatar, generateAvatar, presets, colors, options, type SkinColor } from "keaavatar/catalog"
+        const restored = decodeAvatar(encodeAvatar(generateAvatar(0)))
+        const fromCode = restored && <Avatar {...restored} />
+        // @ts-expect-error All 14 fields are required for an exact code.
+        encodeAvatar({topType: "NoHair"})
         const tone: SkinColor = options.skinColor[0]
         const swatch: string = colors.skinColor[tone]
         const generated: AvatarConfig = generateAvatar(0, { skinColor: tone })

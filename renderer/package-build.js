@@ -340,6 +340,8 @@ export declare function validateAvatarConfig(input: unknown): { config: Partial<
 export declare enum AvatarStyle { Circle="Circle", Transparent="Transparent" }
 export declare function isAvatarOption<K extends keyof AvatarOptions>(key: K, value: unknown): value is AvatarOptions[K];
 type Portrait = Omit<AvatarOptions, "pieceType">;
+export declare function encodeAvatar(avatar: Portrait): string;
+export declare function decodeAvatar(code: string): Portrait | null;
 export declare const options: { readonly [K in keyof Portrait]: readonly Portrait[K][] };
 export declare const pieceTypes: readonly PieceType[];
 export declare const colors: { readonly [K in ${keys(colors)}]: Readonly<Record<Portrait[K], string>> };

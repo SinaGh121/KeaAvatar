@@ -32,6 +32,11 @@ const worker = {
         headers: { Allow: "GET, HEAD" },
       })
     const avatar = readAvatar(url.search || "?avatarStyle=Circle")
+    if (!avatar)
+      return new Response("Invalid avatar code", {
+        status: 400,
+        headers: { "Access-Control-Allow-Origin": "*" },
+      })
     const key = new Request(
       url.origin + "/api/" + format + "?paint=4&" + new URLSearchParams(avatar)
     )

@@ -17,6 +17,9 @@
 - [x] Refine Low Fade and Denim Jacket, implement the remaining 20 layers and show unobscured eye previews.
 - [x] Explain profile downloads, sharing and app integration in the editor.
 
+- [x] Add static documentation, interactive examples and a guide link.
+- [x] Add versioned avatar codes for the library, editor and image endpoints.
+
 ## Artwork expansion (1.3.0)
 
 1. Establish an original layer registry alongside the pinned upstream source. Preserve existing keys and defaults, freeze the generation pool for old seeds and version the expanded pool. Record authorship and license for each new SVG.

@@ -117,3 +117,21 @@ Verified all four hair paths against the concept and tested color changes, URL r
 ## 1.3.0 release preparation
 
 Verified the 168-file archive against the tested SHA-512 digest and staged it for public npm publication. Confirmed the upstream branch, tag availability and workflow triggers. Updated README.md, CHANGELOG.md and TASKS.md for the release. The archive contains only distribution files, package metadata, licenses, notices and documentation.
+
+## 1.4.0 local documentation and avatar codes
+
+Added a static usage guide with live examples and copy controls, linked from How to use. Added versioned K1 codes for all 14 avatar fields, local library helpers, editor import and sharing, and SVG/PNG query support. Preserved expanded links. Opening a preview uses a full navigation so the editor reads the selected avatar from the new URL before initializing history.
+
+Changed files
+- app/page.tsx, app/docs/page.tsx, app/docs/examples.tsx
+- components/editor.tsx, components/site-shell.tsx, components/avatar-code-dialog.tsx, components/ui/native-select.tsx
+- lib/catalog.ts, lib/config.ts, worker/index.js, renderer/package-build.js
+- packages/keaavatar/package.json, packages/keaavatar/README.md
+- tests/render.mjs, tests/api.mjs, tests/catalog.spec.ts, tests/docs.spec.ts, tests/package.mjs
+- README.md, ARCHITECTURE.md, PROJECT_SPEC.md, TASKS.md, CHANGELOG.md, AI_WORK_LOG.md
+
+Verified 10,000 random round trips, packed package consumers on React 17-19, browser rendering and local Worker output parity. No deployment or publication.
+
+## 1.4.0 release preparation
+
+Verified the tested archive digest and staged keaavatar@1.4.0 for npm approval. The production 1.3.0 and local 1.4.0 SVG responses matched for the same expanded Swept Back URL. All 11 site tests, lint, type checks, production export and the docs-to-editor navigation check passed.

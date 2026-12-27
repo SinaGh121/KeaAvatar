@@ -10,6 +10,11 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.4.0 - 2026-12-27
+
+- Added /docs with live examples, project integration guides and code copying.
+- Added 13-character avatar codes, short editor and image links, and encodeAvatar/decodeAvatar helpers. Existing expanded URLs and seeded generation are unchanged.
+
 ## 1.3.0 - 2026-12-27
 
 - Added 25 original models including Swept Back to the editor and React builds. Seeded selection still uses the original pool.
