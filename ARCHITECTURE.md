@@ -20,7 +20,7 @@ The package prepack hook rebuilds the ESM and CommonJS entries and their declara
 
 lib/catalog.ts is the shared source for immutable selections, swatches, validation, versioned presets and generation. The package exports catalog modules without React imports. An ESM facade lets bundlers omit the synchronous component graph for metadata imports. The build checks the normalized upstream TypeScript and declaration digest and 46 single-paint replacements. Review source changes and compare reference pixels before updating those checks.
 
-lib/config.ts resolves explicit valid URL choices over a recognized preset, then a seed, then the original defaults. The Worker caches the expanded config under paint=3. Seeded output depends on catalog order. Preserve existing preset identifiers when adding revisions.
+lib/config.ts resolves explicit valid URL choices over a recognized preset, then a seed, then the original defaults. The Worker caches the expanded config under paint=4. The shared body mask removes skin under clothing edges while preserving the neckline and exposed arms. Seeded output depends on catalog order. Preserve existing preset identifiers when adding revisions.
 
 renderer/layers.js maps the eight model selectors to 104 artwork modules. The ESM component and lazy entry share selector contexts, default choices and original artwork. The lazy registry uses React.lazy with literal imports. Repeated path strings share modules without rounding. The default component, CommonJS build and static website renderer remain synchronous. Tests exercise actual chunk requests from the installed archive and compare revealed SVG markup with static rendering.
 

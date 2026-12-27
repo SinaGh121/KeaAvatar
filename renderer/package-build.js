@@ -67,6 +67,11 @@ function patchArtwork(path, source, onPaint) {
     )
   }
   if (path === "avatar/index.tsx") {
+    text = 'import { CoveredSkin } from "kea-prefix"\n' + text
+    replace(
+      "<use xlinkHref={'#' + path3} />",
+      "<use xlinkHref={'#' + path3} /><CoveredSkin />"
+    )
     // The old unresolved mask isolated the transparent group in Chrome.
     // The float just below 1 preserves that layer and rounds to 255 alpha.
     replace(
@@ -74,6 +79,10 @@ function patchArtwork(path, source, onPaint) {
       "mask={circle ? 'url(#' + mask2 + ')' : undefined} opacity={circle ? undefined : 0.99999994}"
     )
     replace("<desc>Created with getavataaars.com</desc>", "")
+  }
+  if (/^avatar\/top\/WinterHat[134]\.tsx$/.test(path)) {
+    // Upstream references the brim path as a filter, painting black under white.
+    replace(/(filter=\{[^}]+)path[24]/, "$1filter1")
   }
   if (path === "avatar/piece.tsx") {
     replace(' maskID="1234"', "")

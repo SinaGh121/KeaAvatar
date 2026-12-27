@@ -83,3 +83,13 @@ The replacement local archive is 244978 bytes. Installed fixture sizes in gzip b
 ## 1.2.0 release preparation
 
 Verified the 141-file archive against the tested digest and staged it on npm. Checked remote main, tags and Actions before pushing. Deployed Cloudflare version cef83781-2a47-4b1f-b4f0-19b6fab79e5a. Updated tests/api.mjs to check the scoped LongHairBob path instead of the removed design label. Updated README.md and CHANGELOG.md for the release.
+
+## 1.2.1 local edge audit
+
+Confirmed 1.2.0 on npm. Reviewed contact sheets for 163 catalog choices on dark, white and transparent backgrounds. Updated packages/keaavatar/selector.jsx and renderer/package-build.js to mask covered shoulders and correct three winter hat filter references. Bumped packages/keaavatar/package.json locally and invalidated old render keys in worker/index.js.
+
+Added tests/edges.mjs and updated tests/library.mjs, tests/compatibility.mjs and tests/reference-svg.mjs. Checked all nine outfits with two skin tones at four widths on three backgrounds in Chromium, Firefox and WebKit, plus PNG at 528px. Lint, typecheck, production build, seven editor tests, 398 pixel comparisons and packed React 17-19 tests including lazy loading passed. Updated ARCHITECTURE.md, TASKS.md and CHANGELOG.md. Local archive 245754 bytes. No 1.2.1 publication or deployment.
+
+## 1.2.1 release preparation
+
+Staged the verified 141-file archive on npm and prepared the v1.2.1 notes in CHANGELOG.md. Rechecked lint, types, 163 SVGs, 398 pixel comparisons, seven editor tests, the production build and the Cloudflare dry run. No storage or API migration is required.

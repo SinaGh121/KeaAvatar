@@ -11,6 +11,7 @@
 - [x] Prepare and verify the local 1.1.0 library archive with typed configuration, SVG accessibility, sizing and editor examples.
 - [x] Prepare the local 1.2.0 catalog, reproducible generation, versioned presets, shared renderer and regression checks.
 - [x] Share repeated geometry and support opt-in ESM model loading with React Suspense.
+- [x] Audit catalog edges and test covered shoulders across browsers and PNG rendering.
 
 ## Proposed artwork expansion (not implemented)
 

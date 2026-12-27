@@ -39,6 +39,12 @@ function useSelection(key, fallback, values) {
   const [, refresh] = React.useReducer((n) => n + 1, 0)
   React.useEffect(() => {
     if (!store) return
+    if (!values) {
+      // The clothing selector already owns registration for the skin mask.
+      store.addStateChangeListener(refresh)
+      refresh()
+      return () => store.removeStateChangeListener(refresh)
+    }
     store.optionEnter(key)
     store.setOptions(key, values.split(","))
     store.setDefaultValue(key, fallback)
@@ -62,4 +68,28 @@ export function createLayer(key, fallback) {
     const Component = layers[key][names.includes(value) ? value : fallback]
     return <Component {...props} />
   }
+}
+
+// Body-local coordinates, translated by (32, 36) in a portrait. End the
+// skin inside the garment so antialiased shoulders paint over the backdrop.
+// Keep the original skin contour at open necklines and exposed arms.
+const neckHalfWidths = {
+  Hoodie: 27,
+  CollarSweater: 27,
+  BlazerSweater: 27,
+  Overall: 38,
+  ShirtVNeck: 40,
+  ShirtScoopNeck: 50,
+}
+
+export function CoveredSkin() {
+  const type = useSelection("clotheType", "BlazerShirt")
+  const half = Object.prototype.hasOwnProperty.call(neckHalfWidths, type)
+    ? neckHalfWidths[type]
+    : 34
+  // Black cuts the hidden parts out of the body's white luminance mask.
+  const outer = type === "Overall" ? 36 : -16
+  const side = type === "Overall" ? 41 : -16
+  const d = `M${outer} 161 H${100 - half} V167 l-6 10 V220 H${106 + half} V177 l-6 -10 V161 H${200 - outer} V173 L${200 - side} 183 V260 H${side} V183 L${outer} 173 Z`
+  return <path fill="black" d={d} />
 }

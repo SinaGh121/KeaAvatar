@@ -1,3 +1,4 @@
+import { checkEdges } from "./edges.mjs"
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
 import { readFileSync } from "node:fs"
@@ -55,7 +56,7 @@ const client = buildSync({
     b.setData({topType:"WinterHat2"})
     window.probe = {
       a,b, root, stats:()=>({notifications,commits,event}),
-      update:()=>flushSync(()=>a.setData({topType:"WinterHat2",mouthType:"Smile"}))
+      update:()=>flushSync(()=>a.setData({topType:"WinterHat2",mouthType:"Smile",clotheType:"Overall"}))
     }
     root.render(<React.StrictMode>
       <React.Profiler id="grid" onRender={()=>commits++}>
@@ -83,6 +84,7 @@ for (const engine of process.argv.includes("--all")
   )
   try {
     const page = await browser.newPage()
+    await checkEdges(page, engine === chromium)
     const issues = [],
       warnings = []
     page.on("pageerror", (error) => issues.push(error.message))
@@ -172,6 +174,8 @@ for (const engine of process.argv.includes("--all")
     })
     assert.deepEqual(before.slice(0, 3), ["LongHairBob", 1, 1])
     assert.deepEqual(before[3].event, { key: "topType", value: "WinterHat2" })
+    const cut = author.locator('mask path[fill="black"]')
+    const oldCut = await cut.getAttribute("d")
     const original = await author.innerHTML()
     const second = page.locator("main > svg").nth(1)
     const other = await second.innerHTML()
@@ -179,6 +183,7 @@ for (const engine of process.argv.includes("--all")
     await page.waitForFunction(
       () => window.probe.a.state.hatColor.available === 1
     )
+    assert.notEqual(await cut.getAttribute("d"), oldCut)
     assert.notEqual(await author.innerHTML(), original)
     assert.equal(await second.innerHTML(), other)
     await references()

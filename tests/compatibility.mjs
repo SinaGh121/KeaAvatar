@@ -43,6 +43,24 @@ function checkReferences(svg) {
   const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((match) => match[1])
   const unique = new Set(ids)
   assert.equal(unique.size, ids.length, "Duplicate SVG identifiers")
+  const targets = new Map(
+    [...svg.matchAll(/<(\w+)[^>]*? id="([^"]+)"/g)].map(([, tag, id]) => [
+      id,
+      tag,
+    ])
+  )
+  for (const [, attribute, id] of svg.matchAll(
+    /(filter|mask|fill)="url\(#([^)]+)\)"/g
+  )) {
+    const target = { filter: "filter", mask: "mask", fill: "linearGradient" }[
+      attribute
+    ]
+    assert.equal(
+      targets.get(id),
+      target,
+      attribute + " points to wrong SVG element: " + id
+    )
+  }
   for (const [, ref] of svg.matchAll(/(?:url\(#|href="#)([^")]+)/g))
     assert.ok(unique.has(ref), "Missing SVG target " + ref)
 }
@@ -114,13 +132,27 @@ try {
           ctx.drawImage(img, 0, 0)
           return ctx.getImageData(0, 0, canvas.width, canvas.height).data
         })
-        return pixels
-          .slice(1)
-          .every((row) => pixels[0].every((value, i) => value === row[i]))
+        const [reference, actual, web, untrimmed] = pixels
+        if (!web) return reference.every((value, i) => value === actual[i])
+        // Preserve the complete legacy comparison with only the new skin cut disabled.
+        // The shipping output may differ solely along the outer shoulder arc and hem.
+        return reference.every((value, i) => {
+          if (value !== untrimmed[i] || actual[i] !== web[i]) return false
+          if (value === actual[i]) return true
+          const x = Math.abs((Math.floor(i / 4) % 264) + 0.5 - 132)
+          const y = Math.floor(i / 4 / 264) + 0.5
+          const radius = Math.hypot(Math.max(0, x - 28), Math.max(0, 271 - y))
+          return (y >= 197 && Math.abs(radius - 72) < 3) || y >= 279
+        })
       },
       props.pieceType
         ? [referenceSvg(before), after]
-        : [referenceSvg(before), after, renderAvatar(props)]
+        : [
+            referenceSvg(before),
+            after,
+            renderAvatar(props),
+            after.replace(/<path fill="black" d="[^"]+"><\/path>/, ""),
+          ]
     )
     assert.ok(match, JSON.stringify(props))
   }
@@ -212,7 +244,7 @@ try {
   assert.equal(store.getValue("mouthType"), "Smile")
   console.log(
     cases.length,
-    "React portraits and pieces match single-paint reference pixels"
+    "portrait and piece comparisons passed with scoped shoulder corrections"
   )
 } finally {
   await browser.close()

@@ -10,6 +10,12 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 1.2.1 - 2026-12-27
+
+- Fixed skin-colored fringes along clothing edges in the React package, editor and image API.
+- Restored the rim shadow filter on WinterHat1, WinterHat3 and WinterHat4.
+- Added shoulder regression tests for all nine outfits across three browser engines and PNG rendering.
+
 ## 1.2.0 - 2026-12-27
 
 - Added the optional ESM entry `keaavatar/lazy` for selective model loading and deduplicated long SVG paths without changing geometry.
