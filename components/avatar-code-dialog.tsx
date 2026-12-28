@@ -1,4 +1,3 @@
-import { migrateParams } from "@/lib/retired"
 import { useState } from "react"
 import { Check, Copy, Share2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -15,46 +14,8 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { parseAvatarResponse } from "@/lib/ai"
-import { readAvatar } from "@/lib/config"
-import {
-  decodeAvatar,
-  encodeAvatar,
-  options,
-  presets,
-  type Part,
-  type Avatar,
-} from "@/lib/catalog"
-
-function parseSharedAvatar(input: string) {
-  const value = input.trim()
-  if (value.startsWith("{") || value.includes("```"))
-    return parseAvatarResponse(value)?.avatar ?? null
-  if (!value.includes("?")) return decodeAvatar(value)
-  let url: URL
-  try {
-    url = new URL(value, location.origin)
-  } catch {
-    return null
-  }
-  if (
-    ![location.origin, "https://avatar.keacore.com"].includes(url.origin) ||
-    !["/", "/api/svg", "/api/png"].includes(url.pathname)
-  )
-    return null
-  const params = url.searchParams
-  migrateParams(params)
-  const preset = params.get("preset")
-  if (preset !== null && !Object.prototype.hasOwnProperty.call(presets, preset))
-    return null
-  let recognized = params.has("code") || preset !== null || params.has("seed")
-  for (const key of Object.keys(options) as Part[]) {
-    if (!params.has(key)) continue
-    if (!options[key].includes(params.get(key)!)) return null
-    recognized = true
-  }
-  return recognized ? readAvatar(url.search) : null
-}
+import { parseEditorInput } from "@/lib/avatar"
+import { encodeAvatar, type Avatar } from "@/lib/catalog"
 
 export function AvatarCodeDialog({
   avatar,
@@ -88,7 +49,7 @@ export function AvatarCodeDialog({
     }
   }
   function load() {
-    const decoded = parseSharedAvatar(draft)
+    const decoded = parseEditorInput(draft)?.avatar
     if (!decoded) {
       setError(true)
       return

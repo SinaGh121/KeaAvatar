@@ -4,7 +4,7 @@ Build a free, independent avatar editor with the original Avataaars appearance. 
 
 Version 1 includes Avataaars migration, a React 17-19 component package, embeddable snippets, standalone rendering and optional public image endpoints. Keep the web editor usable without the API. Include static project documentation with live examples and portable avatar codes that round-trip all choices without server storage.
 
-Photo matching uses a user-selected assistant. Only its text response enters KeaAvatar. Keep the visual reference, machine-readable catalog, prompt, offline downloads and optional keaavatar/ai entry aligned with the renderer.
+Photo matching uses a user-selected assistant. Only its text response enters KeaAvatar. Offer the short guide link prompt first and a self-contained prompt for assistants without web access. Keep the visual reference, machine-readable catalog, prompt, offline downloads and optional keaavatar/ai entry aligned with the renderer.
 
 ## 2.0.0 portrait details
 

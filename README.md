@@ -29,7 +29,7 @@ Remove `noseType` and the experimental `faceShape` from React props. Old links, 
 
 ## Photo matching in 1.8.0
 
-Use [Create from photo](https://avatar.keacore.com/ai) with your own vision assistant. Copy the prompt, attach a photo you have permission to share and optionally include the [labeled reference sheet](https://avatar.keacore.com/ai/reference.png). An assistant without web access can use the embedded catalog and the downloaded sheet. Image handling is subject to that service's policies. KeaAvatar processes the pasted result locally. The prompt recommends light freckles when visible.
+Use [Create from photo](https://avatar.keacore.com/ai) with your own vision assistant. Copy the prompt, attach a photo you have permission to share and optionally include the [labeled reference sheet](https://avatar.keacore.com/ai/reference.png). Copy AI prompt links to the [live guide](https://avatar.keacore.com/ai/guide.md). Choose Copy full prompt for assistants without web access to include the catalog directly. Image handling is subject to that service's policies. KeaAvatar processes the pasted result locally. The prompt recommends light freckles when visible.
 
 The optional `keaavatar/ai` entry supports ESM, CommonJS and TypeScript. It has no model, network or React runtime dependency.
 
@@ -37,7 +37,8 @@ The optional `keaavatar/ai` entry supports ESM, CommonJS and TypeScript. It has 
 import { getAvatarCatalog, getAvatarPrompt, parseAvatarResponse } from "keaavatar/ai"
 
 const { options, colors, defaults, version, reference } = getAvatarCatalog()
-const prompt = getAvatarPrompt()
+const prompt = getAvatarPrompt("short")
+const offlinePrompt = getAvatarPrompt() // Includes the catalog
 
 // Substitute the assistant's text for the sample.
 const match = parseAvatarResponse('{"topType":"LongHairSweptBack"}')
@@ -46,7 +47,7 @@ if (match) {
 }
 ```
 
-Pass a flat object, JSON text, a fenced JSON reply, an avatar code or an expanded KeaAvatar link with option fields. The JSON block takes priority over an accompanying link. Missing fields use classic-v1. Unknown keys, unsupported values, empty selections and text over 16,384 characters return null. Always review the preview. Only use the validated result for rendering and navigation. The returned URL uses the public editor and requires a version that supports the chosen options.
+Pass a flat object, JSON text, a fenced JSON reply, an avatar code or a KeaAvatar editor or image link. A fenced JSON block takes priority over an accompanying link. Missing JSON fields use `classic-v1`. Links use the same defaults as the editor, including legacy partial links. A code takes precedence over a preset, which takes precedence over a seed. Explicit artwork fields override that selection. Unknown keys, unsupported values, empty selections and text over 16,384 characters return null. Always review the preview. Only use the validated result for rendering and navigation. The returned URL uses the public editor and requires a version that supports the chosen options.
 
 In the editor, paste JSON under Share or use Create from photo to preview before applying. Undo restores the previous portrait. Browse [all visual choices](https://avatar.keacore.com/ai/reference), [catalog JSON](https://avatar.keacore.com/ai/catalog.json) and the [text guide](https://avatar.keacore.com/ai/guide.md).
 

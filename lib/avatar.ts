@@ -1,8 +1,18 @@
+import { parseAvatarResponse } from "./ai"
 import { generateAvatar } from "./catalog"
 import { renderAvatar, notice } from "./render"
 
 export { initial, readAvatar, type Part, type Avatar } from "./config"
 import type { Avatar } from "./config"
+
+// Accept links copied from this editor on local and preview deployments.
+export function parseEditorInput(input: string) {
+  const value = input.trim()
+  const origin = location.origin
+  return parseAvatarResponse(
+    value.startsWith(origin + "/") ? value.slice(origin.length) : value
+  )
+}
 
 export function randomAvatar(style: string) {
   return generateAvatar(undefined, { avatarStyle: style })

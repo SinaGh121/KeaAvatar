@@ -48,3 +48,8 @@
 ## 2.0.0 portrait details
 
 - [x] Simplify four designs, consolidate overlapping options and test migration of existing portraits.
+
+## 2.0.1
+
+- [x] Unify avatar link imports, cover all entry points, repair package documentation and update verification actions.
+- [x] Copy a short prompt linked to the generated guide and keep full offline copy available.

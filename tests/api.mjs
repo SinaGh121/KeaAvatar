@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { parseAvatarResponse } from "../packages/keaavatar/dist/ai.mjs"
 import { decodeAvatar } from "../packages/keaavatar/dist/catalog.mjs"
 const root = process.argv[2] || "http://127.0.0.1:8789"
 const params = "?topType=LongHairBob&avatarStyle=Transparent&mouthType=Smile"
@@ -8,6 +9,16 @@ for (const format of ["svg", "png"]) {
     const response = await fetch(image + "?" + query)
     assert.equal(response.status, 200, query)
     return Buffer.from(await response.arrayBuffer())
+  }
+  for (const query of [
+    "topType=LongHairBob",
+    "seed=Sam%20Lee",
+    "preset=winter-v1&seed=Sam&skinColor=Honey",
+    "code=K14RWVZ563E53&preset=winter-v1&seed=Sam&mouthType=Serious",
+    "topType=ShortHairBuzzCut&eyeType=Relaxed",
+  ]) {
+    const { code } = parseAvatarResponse("/api/" + format + "?" + query)
+    assert.deepEqual(await bytes(query), await bytes("code=" + code), query)
   }
   for (const code of [
     "K14RWVZ563E53",

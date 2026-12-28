@@ -171,7 +171,8 @@ export default function Profile() {
               label="Match a photo"
               code={`import { getAvatarPrompt, getAvatarCatalog, parseAvatarResponse } from "keaavatar/ai"
 
-const prompt = getAvatarPrompt()
+const prompt = getAvatarPrompt("short") // Links to the live guide
+const offlinePrompt = getAvatarPrompt() // Includes the catalog
 const choices = getAvatarCatalog().options
 
 // Replace this sample with the assistant's reply.
@@ -180,8 +181,10 @@ if (result) console.log(result.avatar, result.code, result.url)`}
             />
             <p>
               Paste a JSON object in Share or preview it in Create from photo.
-              Missing fields use the classic preset. Unknown fields or invalid
-              choices return null. Check the{" "}
+              Missing JSON fields use the classic preset. You can also paste an
+              editor or image link with a code, preset, seed or individual
+              options. Links open with the same settings as in the editor.
+              Unknown fields or invalid choices return null. Check the{" "}
               <a href="/ai/reference">visual reference</a> for exact names.
             </p>
           </Section>

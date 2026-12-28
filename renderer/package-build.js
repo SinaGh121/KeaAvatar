@@ -503,7 +503,7 @@ export declare function preloadAvatar(config?: AvatarConfig): Promise<void>;
 
 const aiTypes = `import type { options, colors, presets, generateAvatar } from "./catalog.cjs";
 export declare function getAvatarCatalog(): { version: string; options: typeof options; colors: typeof colors; defaults: typeof presets["classic-v1"]; reference: string };
-export declare function getAvatarPrompt(): string;
+export declare function getAvatarPrompt(mode?: "short" | "full"): string;
 export declare function parseAvatarResponse(input: unknown): { avatar: ReturnType<typeof generateAvatar>; code: string; url: string } | null;
 `
 for (const name of ["ai.d.ts", "ai.d.cts", "ai.d.mts"])

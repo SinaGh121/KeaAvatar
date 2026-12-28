@@ -2,7 +2,13 @@ import { gzipSync } from "node:zlib"
 import { checkLazy } from "./lazy.mjs"
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
+import {
+  readFileSync,
+  mkdtempSync,
+  mkdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
@@ -88,7 +94,22 @@ try {
     const react = req("react")
     const lib = req("keaavatar")
     const catalog = req("keaavatar/catalog")
+    const readme = readFileSync(
+      join(cwd, "node_modules/keaavatar/README.md"),
+      "utf8"
+    )
+    assert.equal(readme.match(/# KeaAvatar/g)?.length, 1)
+    assert.equal(readme.match(/npm install keaavatar/g)?.length, 1)
+    assert.ok(readme.includes("marker `$`"))
     const ai = req("keaavatar/ai")
+    assert.equal(
+      ai.parseAvatarResponse("/?topType=LongHairBob").code,
+      "K11GT8RPVS8CF"
+    )
+    assert.deepEqual(
+      ai.parseAvatarResponse("/?seed=Sam").avatar,
+      catalog.generateAvatar("Sam")
+    )
     assert.deepEqual(ai.getAvatarCatalog().options, catalog.options)
     assert.equal(
       ai.parseAvatarResponse(ai.getAvatarCatalog().defaults).code,
@@ -188,7 +209,7 @@ try {
         `
         import Avatar, { AvatarStyle, Piece, isAvatarOption, type AvatarOptions, type AvatarConfig, type PieceConfig, type TopType, validateAvatarConfig } from "keaavatar"
         import { getAvatarPrompt, parseAvatarResponse, getAvatarCatalog } from "keaavatar/ai"
-        const prompt: string = getAvatarPrompt()
+        const prompt: string = getAvatarPrompt("short")
         const result = parseAvatarResponse(getAvatarCatalog().defaults)
         if(result) encodeAvatar(result.avatar)
         import Legacy from "avataaars"

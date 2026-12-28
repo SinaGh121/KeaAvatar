@@ -14,6 +14,14 @@
 - Included original artwork and generator credits and MIT notices.
 - Added the web manifest, homescreen icons, Sora wordmark and Cloudflare custom domain configuration.
 
+## 2.0.1 (unreleased)
+
+- Copy a short prompt linking to the generated photo guide. Keep the full catalog prompt available offline and as the package default.
+
+- Resolve partial links, presets, seeds and code overrides consistently across the editor, Share, photo matching and the package. Preserve classic defaults for partial JSON.
+- Repair the package README and put installation and a React example first.
+- Run checkout and Node setup on the Node 24 action runtime.
+
 ## 2.0.0 - 2026-12-27
 
 - Added six skin tones for a total of 13. The new tones use 16-character K5 codes.

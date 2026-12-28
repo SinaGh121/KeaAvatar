@@ -197,3 +197,7 @@ Combined the unpublished 1.7.0 facial details and 1.8.0 assistant workflow into 
 ## 2.0.0 portrait details
 
 Removed custom face shapes, noses, Relaxed, Buzz Cut, One Raised, Closed Neutral and dense freckles. Simplified four designs and preserved retired code slots for imports. Updated references, editor, docs and tests. Prepared the major release and migration notes. Shortened the editor title and added the package version to the footer.
+
+## 2.0.1
+
+Shared the editor URL resolver with photo matching and Share. Preserved partial JSON behavior and added cross-entry regression checks. Repaired the package README and upgraded checkout and setup-node to v7. Added a short prompt linked to the generated guide and retained the full offline prompt. Local only.

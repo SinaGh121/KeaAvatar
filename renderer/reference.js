@@ -10,7 +10,7 @@ const { version, options, colors, defaults } = getAvatarCatalog()
 const dir = "../public/ai"
 await mkdir(dir + "/parts", { recursive: true })
 const guide =
-  "# KeaAvatar photo matching\n\nUse a photo you have permission to share. Attach reference.png for offline matching. Paste the JSON into Create from photo in the editor and review the result before applying.\n\n## Prompt\n\n" +
+  "# KeaAvatar photo matching\n\nUse a photo you have permission to share. Attach reference.png for offline matching. Paste the JSON or KeaAvatar link into Create from photo and review the result before applying. Links use the editor defaults. Missing JSON fields use classic-v1.\n\n## Prompt\n\n" +
   getAvatarPrompt() +
   "\n"
 await writeFile(dir + "/guide.md", guide)

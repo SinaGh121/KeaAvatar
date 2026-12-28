@@ -2,7 +2,23 @@
 
 React components for [KeaAvatar](https://avatar.keacore.com), based on Avataaars 2.0.0. Supports React 17, 18 and 19. Includes ESM, CommonJS and TypeScript declarations.
 
-## Portrait details in 2.0.0
+## Quick start
+
+```sh
+npm install keaavatar
+```
+
+```jsx
+import Avatar from "keaavatar"
+
+export function Profile() {
+  return <Avatar title="Sam" topType="LongHairBob" hairColor="Brown" />
+}
+```
+
+Explore [live examples](https://avatar.keacore.com/docs) or [create an avatar](https://avatar.keacore.com/).
+
+## Portrait details
 
 Choose six more `skinColor` values (Porcelain, Peach, WarmBeige, Honey, Chestnut and Espresso) under Face.
 
@@ -21,9 +37,9 @@ Remove `noseType` and the experimental `faceShape` from React props. Old links, 
 | eyeType | Relaxed | Default |
 
 
-## Photo matching in 1.8.0
+## Photo matching
 
-Use [Create from photo](https://avatar.keacore.com/ai) with your own vision assistant. Copy the prompt, attach a photo you have permission to share and optionally include the [labeled reference sheet](https://avatar.keacore.com/ai/reference.png). An assistant without web access can use the embedded catalog and the downloaded sheet. Image handling is subject to that service's policies. KeaAvatar processes the pasted result locally. The prompt recommends light freckles when visible.
+Use [Create from photo](https://avatar.keacore.com/ai) with your own vision assistant. Copy the prompt, attach a photo you have permission to share and optionally include the [labeled reference sheet](https://avatar.keacore.com/ai/reference.png). Copy AI prompt links to the [live guide](https://avatar.keacore.com/ai/guide.md). Choose Copy full prompt for assistants without web access to include the catalog directly. Image handling is subject to that service's policies. KeaAvatar processes the pasted result locally. The prompt recommends light freckles when visible.
 
 The optional `keaavatar/ai` entry supports ESM, CommonJS and TypeScript. It has no model, network or React runtime dependency.
 
@@ -31,7 +47,8 @@ The optional `keaavatar/ai` entry supports ESM, CommonJS and TypeScript. It has 
 import { getAvatarCatalog, getAvatarPrompt, parseAvatarResponse } from "keaavatar/ai"
 
 const { options, colors, defaults, version, reference } = getAvatarCatalog()
-const prompt = getAvatarPrompt()
+const prompt = getAvatarPrompt("short")
+const offlinePrompt = getAvatarPrompt() // Includes the catalog
 
 // Substitute the assistant's text for the sample.
 const match = parseAvatarResponse('{"topType":"LongHairSweptBack"}')
@@ -40,11 +57,11 @@ if (match) {
 }
 ```
 
-Pass a flat object, JSON text, a fenced JSON reply, an avatar code or an expanded KeaAvatar link with option fields. The JSON block takes priority over an accompanying link. Missing fields use classic-v1. Unknown keys, unsupported values, empty selections and text over 16,384 characters return null. Always review the preview. Only use the validated result for rendering and navigation. The returned URL uses the public editor and requires a version that supports the chosen options.
+Pass a flat object, JSON text, a fenced JSON reply, an avatar code or a KeaAvatar editor or image link. A fenced JSON block takes priority over an accompanying link. Missing JSON fields use `classic-v1`. Links use the same defaults as the editor, including legacy partial links. A code takes precedence over a preset, which takes precedence over a seed. Explicit artwork fields override that selection. Unknown keys, unsupported values, empty selections and text over 16,384 characters return null. Always review the preview. Only use the validated result for rendering and navigation. The returned URL uses the public editor and requires a version that supports the chosen options.
 
 In the editor, paste JSON under Share or use Create from photo to preview before applying. Undo restores the previous portrait. Browse [all visual choices](https://avatar.keacore.com/ai/reference), [catalog JSON](https://avatar.keacore.com/ai/catalog.json) and the [text guide](https://avatar.keacore.com/ai/guide.md).
 
-## Facial details in 1.7.0
+## Facial details
 
 Choose **Face** to toggle light freckles. Under **Extras**, choose glasses to show **Frame color**. The original frame paint and lens shading are preserved by default.
 
@@ -57,7 +74,7 @@ Choose **Face** to toggle light freckles. Under **Extras**, choose glasses to sh
 
 Pass these optional fields as props or query parameters. The legacy OptionContext still manages only upstream selectors. Custom details use 15-character K4 codes, for example `K40DB0V7PJD9KJ2`. Allow at least 16 characters in storage. Portraits using supported options retain their existing codes.
 
-The 25 additional layers and the new facial details are by KeaAvatar contributors under MIT.
+The additional layers and the new facial details are by KeaAvatar contributors under MIT.
 
 - `topType` includes `ShortHairLowFade`, `ShortHairTaperCurls`, `LongHairHighPonytail`, `LongHairDoubleBuns`, `LongHairBoxBraids`, `ShortHairCornrows`, `LongHairWaves`, `LongHairSweptBack`
 - `clotheType` includes `DenimJacket`, `Polo`, `Turtleneck`, `VarsityJacket`, `OpenOvershirt`, `Scrubs`
@@ -68,24 +85,11 @@ The 25 additional layers and the new facial details are by KeaAvatar contributor
 
 Use `topType="ShortHairLowFade"`, `clotheType="DenimJacket"`, `accessoriesType="ThinRectangle"` and `mouthType="ClosedSmile"` together or separately. Hair and jacket colors use the existing palettes. Unseeded random selections can include these models. Seeds keep the 1.2.1 selection pool unless you explicitly override a field.
 
-Run `npm install keaavatar` to install the [npm package](https://www.npmjs.com/package/keaavatar).
-
-```jsx
-import Avatar, { Piece } from "keaavatar"
-
-export function Profile() {
-  return (
-    <>
-      <Avatar avatarStyle="Circle" topType="LongHairBob" hairColor="Brown" />
-      <Piece pieceType="top" pieceSize="100" topType="LongHairBob" hairColor="Brown" />
-    </>
-  )
-}
-```
+## Migrate from Avataaars
 
 Keep your original Avataaars props, including clotheType, clotheColor and graphicType. Replace the module specifier avataaars with keaavatar. The named Avatar export supports an optionContext prop for editor integrations. React 19 users of legacy child context should wrap the named Avatar in AvatarProvider.Provider with their OptionContext instance as its value. Available options are collected when the components mount.
 
-## Save an avatar code in 1.4
+## Save an avatar code
 
 Use `encodeAvatar` and `decodeAvatar` from either `keaavatar/catalog` or `keaavatar`. Store the resulting 13, 15 or 16 characters in your profile data. The code includes inactive choices as well as visible layers. Anyone with the code can reconstruct the selection.
 
@@ -105,7 +109,7 @@ Encoding requires all 14 original choices and validates any optional details and
 
 Append `?code=K16KBNQDB2W5B` to the editor, SVG or PNG endpoint. Explicit fields override the decoded values. A code takes priority over a preset or seed. Invalid codes produce HTTP 400 on the image endpoints.
 
-## Load selected artwork in 1.2
+## Load selected artwork
 
 For a browser that displays a small selection of avatars, import the ESM entry `keaavatar/lazy`. Wrap the image in React Suspense and enable dynamic import splitting in your production bundler.
 
@@ -128,7 +132,7 @@ The selector loads individual top, accessory, facial hair, clothing, graphic, ey
 
 Use the synchronous `keaavatar` entry for static SVG output, React 17 server rendering, CommonJS, or galleries showing most models. Importing the synchronous component elsewhere in the same initial bundle can cancel the savings. The npm archive contains all models in either case.
 
-### Preload a portrait in 1.6.0
+### Preload a portrait
 
 The ESM-only `preloadAvatar(config?: AvatarConfig): Promise<void>` export from `keaavatar/lazy` starts the selected model imports in parallel. Use it when you know which profile is likely to open next. Keep the same configuration for rendering.
 
@@ -165,7 +169,7 @@ Omitted options use the renderer defaults. The loader skips the graphic unless t
 
 For a saved code, call `decodeAvatar(code)` from `keaavatar/catalog` first and only preload a non-null result. To measure your app, use a production build with an empty browser cache and compare initial JS with the total after the first portrait renders. A bundler must preserve dynamic imports to load models separately.
 
-## Catalog and generation in 1.2
+## Catalog and generation
 
 The `keaavatar/catalog` entry works in ESM and CommonJS without loading React or artwork. The root entry re-exports these values for React consumers.
 
@@ -207,7 +211,7 @@ Unknown selector values use the layer default. Missing or unknown piece types re
 
 The 13 selectors in `allOptions` exclude `avatarStyle`. Direct props override the context. `OptionContext.setValue` notifies value listeners. Call `setData` with the full updated selection to commit it. The list of active options reflects mounted selectors, so read it after mount. Private deep imports and legacy component instances are unsupported.
 
-## Sizing and accessible names in 1.1
+## Sizing and accessible names
 
 ```jsx
 <Avatar title="Sam" description="Smiling, wearing glasses" size="4rem" />
@@ -241,45 +245,7 @@ export function Preview({ selection }: { selection: unknown }) {
 
 Use `AvatarProps` and `PieceProps` for component wrappers. The legacy `Props` remains available. Strict configs check literal choices and PieceConfig requires a piece type. Each selector has a type such as `HairColor`, `PieceType` or `AvatarStyleValue`. Development builds warn once per invalid directly supplied option key.
 
-The helper copies valid artwork options, including optional pieceType, from a JSON object. Unknown keys, presentation props and invalid choices appear in invalidKeys. Null, arrays and primitives return an empty config with the marker `# KeaAvatar
-
-React components for [KeaAvatar](https://avatar.keacore.com), based on Avataaars 2.0.0. Supports React 17, 18 and 19. Includes ESM, CommonJS and TypeScript declarations.
-
-Run `npm install keaavatar` to install the [npm package](https://www.npmjs.com/package/keaavatar).
-
-```jsx
-import Avatar, { Piece } from "keaavatar"
-
-export function Profile() {
-  return (
-    <>
-      <Avatar avatarStyle="Circle" topType="LongHairBob" hairColor="Brown" />
-      <Piece pieceType="top" pieceSize="100" topType="LongHairBob" hairColor="Brown" />
-    </>
-  )
-}
-```
-
-Keep your original Avataaars props, including clotheType, clotheColor and graphicType. Replace the module specifier avataaars with keaavatar. The named Avatar export supports an optionContext prop for editor integrations. React 19 users of legacy child context should wrap the named Avatar in AvatarProvider.Provider with their OptionContext instance as its value. Available options are collected when the components mount.
-
-## Server rendering and SVG props
-
-Use the same props and initial option data on the server and client. React 18 and 19 use React's built-in IDs. For independent roots or identical portraits in React 17 server HTML, pass a stable, unique `idPrefix` per instance. React 17 otherwise derives initial IDs from the artwork options and assigns unique IDs after mounting.
-
-```jsx
-<Avatar idPrefix="author-42" role="img" aria-label="Author portrait" width={132} height={140} />
-<Piece pieceType="eyes" pieceSize={64} className="detail" aria-hidden="true" />
-```
-
-Both components accept `className`, `style`, `viewBox`, `width`, `height`, `focusable`, `role`, `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-hidden`. Explicit dimensions take precedence over `pieceSize` (default 100 pixels).
-
-## Options and custom editors
-
-Unknown selector values use the layer default. Missing or unknown piece types render `top`. Both `accessories` and the original `accesories` spelling work. Use `isAvatarOption("eyeType", value)` to check a catalog value before rendering. In TypeScript, use `Partial<AvatarOptions>` for strict choices. Component props still accept dynamic strings.
-
-The 13 selectors in `allOptions` exclude `avatarStyle`. Direct props override the context. `OptionContext.setValue` notifies value listeners. Call `setData` with the full updated selection to commit it. The list of active options reflects mounted selectors, so read it after mount. Private deep imports and legacy component instances are unsupported.
-
-. Missing options are allowed. A valid choice may be invisible under the current layers, such as a hair color under a hat.
+The helper copies valid artwork options, including optional pieceType, from a JSON object. Unknown keys, presentation props and invalid choices appear in invalidKeys. Null, arrays and primitives return an empty config with the marker `$`. Missing options are allowed. A valid choice may be invisible under the current layers, such as a hair color under a hat.
 
 ## Connect an editor
 

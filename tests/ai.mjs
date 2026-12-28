@@ -9,9 +9,15 @@ import {
   options,
   colors,
   encodeAvatar,
+  generateAvatar,
   presets,
 } from "../packages/keaavatar/dist/catalog.mjs"
 const catalog = getAvatarCatalog()
+assert.equal(getAvatarPrompt("full"), getAvatarPrompt())
+assert.ok(
+  getAvatarPrompt("short").includes("https://avatar.keacore.com/ai/guide.md")
+)
+assert.ok(getAvatarPrompt("short").length < 240)
 assert.doesNotMatch(getAvatarPrompt(), /noseType|faceShape|Relaxed/)
 assert.ok(getAvatarPrompt().includes("frecklesType=Light"))
 assert.doesNotMatch(getAvatarPrompt(), /hairHighlights|StubbleExtraLight|Oval/)
@@ -73,7 +79,41 @@ assert.equal(
   readFileSync("public/ai/reference.png").readUInt32BE(0),
   0x89504e47
 )
+// Partial URLs use the legacy editor defaults. JSON retains classic defaults.
+const bob = parse("/?topType=LongHairBob")
+assert.equal(bob.code, "K11GT8RPVS8CF")
+assert.equal(parse({ topType: "LongHairBob" }).code, "K11JJYWPXCDN6")
+for (const path of ["/", "/api/svg", "/api/png/"]) {
+  const url = "https://avatar.keacore.com" + path + "?"
+  assert.deepEqual(parse(url + "topType=LongHairBob"), bob)
+  assert.deepEqual(
+    parse(url + "seed=Sam%20Lee").avatar,
+    generateAvatar("Sam Lee")
+  )
+  assert.deepEqual(
+    parse(url + "seed=Sam&preset=winter-v1").avatar,
+    presets["winter-v1"]
+  )
+  assert.deepEqual(
+    parse(url + "code=" + bob.code + "&preset=winter-v1&seed=Sam&eyeType=Wink")
+      .avatar,
+    { ...bob.avatar, eyeType: "Wink" }
+  )
+  assert.equal(
+    parse(url + "topType=ShortHairBuzzCut").avatar.topType,
+    "ShortHairTheCaesar"
+  )
+  assert.equal(parse(url + "topType=WinterHat1").avatar.hatColor, "Red")
+}
 for (const raw of [
+  "/?seed=a&seed=b",
+  "/?preset=unknown",
+  "/?seed=foo&pieceType=eyes",
+  "/?seed=foo&unknown=bar",
+  "/?seed=foo&noseType=unknown",
+  "https://user@avatar.keacore.com/?seed=Sam",
+  "/docs?seed=Sam",
+  "/?seed=Sam#extra",
   "",
   "{}",
   null,
