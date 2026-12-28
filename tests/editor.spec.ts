@@ -50,6 +50,7 @@ test("edit, restore, share and export", async ({ page, context }) => {
   await button("Randomize").click()
   await button("Reset avatar").click()
   await expect(page).toHaveURL(/topType=ShortHairShortWaved/)
+  await expect(page).toHaveURL(/clotheColor=Blue03/)
 })
 
 test("mobile layout and theme persistence", async ({ page }) => {
@@ -62,6 +63,10 @@ test("mobile layout and theme persistence", async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     for (const name of ["Hair", "Face", "Extras", "Outfit"]) {
       await page.getByRole("tab", { name }).click()
+      if (name === "Outfit")
+        await expect(
+          page.getByRole("button", { name: "Blue 03" })
+        ).toHaveAttribute("aria-pressed", "true")
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth)
       ).toBeLessThanOrEqual(width)

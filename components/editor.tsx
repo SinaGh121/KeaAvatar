@@ -37,7 +37,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { FieldSet, FieldGroup, FieldLegend } from "@/components/ui/field"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
-  initial,
+  initial as classic,
   readAvatar,
   randomAvatar,
   download,
@@ -47,6 +47,8 @@ import {
 } from "@/lib/avatar"
 import { options, colors } from "@/lib/catalog"
 import { cn } from "@/lib/utils"
+
+const initial: Avatar = { ...classic, clotheColor: "Blue03" }
 
 function label(value: string) {
   return value === "Blank"
@@ -77,7 +79,11 @@ export default function Editor() {
       <p role="alert">Invalid avatar code.</p>
     )
   }
-  return <Customizer start={readAvatar(location.search)} />
+  return (
+    <Customizer
+      start={location.search ? readAvatar(location.search) : initial}
+    />
+  )
 }
 
 function Standalone({ avatar }: { avatar: Avatar }) {
