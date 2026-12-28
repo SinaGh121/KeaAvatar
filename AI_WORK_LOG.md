@@ -200,4 +200,4 @@ Removed custom face shapes, noses, Relaxed, Buzz Cut, One Raised, Closed Neutral
 
 ## 2.0.1
 
-Shared the editor URL resolver with photo matching and Share. Preserved partial JSON behavior and added cross-entry regression checks. Repaired the package README and upgraded checkout and setup-node to v7. Added a short prompt linked to the generated guide and retained the full offline prompt. Local only.
+Shared the editor URL resolver with photo matching and Share. Preserved partial JSON behavior and added cross-entry regression checks. Repaired the package README and upgraded checkout and setup-node to v7. Added a short prompt linked to the generated guide and retained the full offline prompt. Verified 23 browser tests, React 17-19 package checks, image endpoints and archive integrity for release.
